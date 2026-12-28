@@ -111,11 +111,17 @@
     .subbar a { color: var(--amz-yellow); text-decoration: none; font-weight: 600; }
 
     .container { max-width: 1220px; margin: 16px auto; padding: 0 14px 48px; }
-    .sync-banner {
-      font-size: 0.82rem;
-      color: var(--amz-muted);
+    .sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 10px;
     }
+    .sync-banner { font-size: 0.84rem; color: var(--amz-muted); font-weight: 600; }
+    .sync-banner.err { color: #b12704; }
+    .sync-banner.ok { color: var(--amz-ok); }
 
     .admin-panel {
       display: none;
@@ -273,16 +279,18 @@
   </div>
 
   <main class="container">
-    <div id="syncBanner" class="sync-banner">Conectando con inventario...</div>
+    <div class="sync-row">
+      <div id="syncBanner" class="sync-banner">Cargando desde Firebase...</div>
+      <button id="refreshBtn" class="btn" type="button">Actualizar ahora</button>
+    </div>
 
     <section id="adminPanel" class="admin-panel" aria-label="Panel de administración">
       <div class="admin-header">
         <div>
           <h2 style="margin:0;font-size:1.15rem;">Administración de Inventario</h2>
-          <div style="font-size:0.83rem;color:var(--amz-muted);">Guarda en Firebase Realtime Database y genera llanta Goodyear.</div>
+          <div style="font-size:0.83rem;color:var(--amz-muted);">Escribe directo en /tires de tu base.</div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button id="resetDemoBtn" class="btn" type="button">Restaurar ejemplos</button>
           <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
         </div>
       </div>
@@ -357,15 +365,26 @@
 
   <script>
     const ADMIN_PASS = "galaxy2026";
-    // Ajusta esta URL si tu Realtime Database en Firebase tiene un sufijo distinto (ej. -default-rtdb)
-    const DB_URL = "https://galaxy-tire-shop-default-rtdb.firebaseio.com/tires.json";
-    const STORAGE_KEY = "galaxy_tire_inventory_v3";
+    // Pon aquí la URL exacta de tu base en Firebase si cambia de región/proyecto
+    const DB_BASE = "https://galaxy-tire-shop-default-rtdb.firebaseio.com";
+    const TIRES_URL = `${DB_BASE}/tires.json`;
 
-    const DEFAULT_TIRES = [
-      { id: "1", brand: "Goodyear", size: "205/55R16", price: 118, qty: 8, cond: "Nueva", photo: "" },
-      { id: "2", brand: "Goodyear", size: "265/70R17", price: 165, qty: 4, cond: "Nueva", photo: "" },
-      { id: "3", brand: "Goodyear", size: "225/60R16", price: 65, qty: 2, cond: "Usada", photo: "" }
-    ];
+    let tires = [];
+    let isAdmin = false;
+    let stream = null;
+
+    const gridEl = document.getElementById("grid");
+    const searchEl = document.getElementById("searchInput");
+    const adminPanel = document.getElementById("adminPanel");
+    const syncBanner = document.getElementById("syncBanner");
+    const authModal = document.getElementById("authModal");
+    const pwdInput = document.getElementById("pwdInput");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    function setBanner(msg, type = "") {
+      syncBanner.textContent = msg;
+      syncBanner.className = `sync-banner ${type}`.trim();
+    }
 
     function generateGoodyearTireDataUrl(brand, size, cond) {
       const canvas = document.createElement("canvas");
@@ -374,67 +393,71 @@
       const ctx = canvas.getContext("2d");
 
       const bg = ctx.createLinearGradient(0, 0, 0, 480);
-      bg.addColorStop(0, "#1d242e");
-      bg.addColorStop(1, "#0d1015");
+      bg.addColorStop(0, "#1b212a");
+      bg.addColorStop(1, "#0c0f14");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 640, 480);
 
-      const cx = 320, cy = 240, rOuter = 176, rRim = 88;
+      const cx = 320, cy = 240, rOuter = 174, rRim = 84;
 
+      // Sombra
       ctx.beginPath();
       ctx.arc(cx, cy + 10, rOuter + 6, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
       ctx.fill();
 
+      // Tacos del dibujo
       for (let i = 0; i < 48; i++) {
         const a = (i / 48) * Math.PI * 2;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(a);
-        ctx.fillStyle = i % 2 === 0 ? "#272b32" : "#16191e";
+        ctx.fillStyle = i % 2 === 0 ? "#2c313a" : "#15181d";
         ctx.fillRect(-8, -rOuter - 8, 16, 16);
         ctx.restore();
       }
 
-      const rubber = ctx.createRadialGradient(cx - 35, cy - 35, 60, cx, cy, rOuter);
-      rubber.addColorStop(0, "#3a4049");
-      rubber.addColorStop(0.65, "#1c2026");
-      rubber.addColorStop(1, "#101216");
+      // Costado
+      const rubber = ctx.createRadialGradient(cx - 32, cy - 32, 55, cx, cy, rOuter);
+      rubber.addColorStop(0, "#3b424c");
+      rubber.addColorStop(0.65, "#1a1e24");
+      rubber.addColorStop(1, "#0e1014");
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
       ctx.fillStyle = rubber;
       ctx.fill();
 
-      // Texto superior (GOODYEAR) bien separado
-      drawCurvedText(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 44, -Math.PI / 2, false, "700 21px Arial, sans-serif", "#c7ced6", 0.095);
+      // Marca arriba (GOODYEAR) con buen espacio
+      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 43, -Math.PI / 2, false, "#d0d7df", 20);
 
-      // Texto inferior (medida) orientado al derecho (sin voltearse de cabeza)
-      drawCurvedText(ctx, (size || "205/55R16").toUpperCase(), cx, cy, rOuter - 44, Math.PI / 2, true, "700 19px Arial, sans-serif", "#aeb8c4", 0.092);
+      // Medida abajo (orientada al derecho, arco abierto)
+      drawArcWord(ctx, (size || "205/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#b3bdc8", 18);
 
-      const rim = ctx.createRadialGradient(cx - 16, cy - 16, 8, cx, cy, rRim);
-      rim.addColorStop(0, "#d4dbe3");
-      rim.addColorStop(0.65, "#646d78");
-      rim.addColorStop(1, "#272c33");
+      // Rin
+      const rim = ctx.createRadialGradient(cx - 14, cy - 14, 8, cx, cy, rRim);
+      rim.addColorStop(0, "#d7dee6");
+      rim.addColorStop(0.65, "#606974");
+      rim.addColorStop(1, "#252a30");
       ctx.beginPath();
       ctx.arc(cx, cy, rRim, 0, Math.PI * 2);
       ctx.fillStyle = rim;
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
-      ctx.fillStyle = "#181c22";
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.fillStyle = "#161a20";
       ctx.fill();
 
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         ctx.beginPath();
-        ctx.arc(cx + Math.cos(a) * 55, cy + Math.sin(a) * 55, 6, 0, Math.PI * 2);
+        ctx.arc(cx + Math.cos(a) * 53, cy + Math.sin(a) * 53, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = "#1b1f26";
         ctx.fill();
       }
 
       const badge = (cond || "NUEVA").toUpperCase();
-      ctx.fillStyle = "rgba(19, 25, 33, 0.88)";
+      ctx.fillStyle = "rgba(19, 25, 33, 0.9)";
       ctx.fillRect(14, 14, 88, 28);
       ctx.fillStyle = "#febd69";
       ctx.font = "700 13px Arial, sans-serif";
@@ -445,91 +468,81 @@
       return canvas.toDataURL("image/png");
     }
 
-    function drawCurvedText(ctx, text, cx, cy, radius, centerAngle, flipBottom, font, color, stepAngle) {
+    function drawArcWord(ctx, text, cx, cy, radius, centerAngle, isBottom, color, fontSize) {
+      const chars = [...String(text).trim().slice(0, 14)];
+      if (!chars.length) return;
       ctx.save();
-      ctx.font = font;
+      ctx.font = `700 ${fontSize}px Arial, sans-serif`;
       ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const chars = [...text.slice(0, 14)];
-      const maxSpan = Math.PI * 0.62;
-      const step = Math.min(stepAngle, maxSpan / Math.max(chars.length, 1));
-      const startAngle = centerAngle - ((chars.length - 1) * step) / 2;
 
-      chars.forEach((ch, i) => {
-        const angle = startAngle + i * step;
-        const rot = flipBottom ? angle - Math.PI / 2 : angle + Math.PI / 2;
-        ctx.save();
-        ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
-        ctx.rotate(rot);
-        ctx.fillText(ch, 0, 0);
-        ctx.restore();
-      });
+      const totalAngle = Math.min(chars.length * 0.115, Math.PI * 0.72);
+      const step = chars.length > 1 ? totalAngle / (chars.length - 1) : 0;
+
+      if (!isBottom) {
+        const start = centerAngle - totalAngle / 2;
+        chars.forEach((ch, i) => {
+          const a = start + i * step;
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        });
+      } else {
+        // En la parte inferior invertimos el orden de letras para leer de izq a der al derecho
+        const reversed = [...chars].reverse();
+        const start = centerAngle + totalAngle / 2;
+        reversed.forEach((ch, i) => {
+          const a = start - i * step;
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          ctx.rotate(a - Math.PI / 2);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        });
+      }
       ctx.restore();
     }
 
-    let tires = [];
-    let isAdmin = false;
-
-    const gridEl = document.getElementById("grid");
-    const searchEl = document.getElementById("searchInput");
-    const adminPanel = document.getElementById("adminPanel");
-    const syncBanner = document.getElementById("syncBanner");
-    const authModal = document.getElementById("authModal");
-    const pwdInput = document.getElementById("pwdInput");
-    const eyeIcon = document.getElementById("eyeIcon");
-
-    function saveLocal(list) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
-    }
-
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [...DEFAULT_TIRES];
-      } catch {
-        return [...DEFAULT_TIRES];
+    function normalizeData(data) {
+      if (!data || typeof data !== "object") return [];
+      if (Array.isArray(data)) {
+        return data
+          .map((val, idx) => (val ? { id: String(val.id ?? idx), ...val } : null))
+          .filter(Boolean);
       }
+      return Object.entries(data).map(([id, val]) => ({ id, ...(val || {}) }));
     }
 
-    async function fetchFromFirebase() {
+    async function fetchTires() {
+      setBanner("Actualizando desde Firebase...");
       try {
-        const res = await fetch(DB_URL);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        const res = await fetch(TIRES_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (data && typeof data === "object") {
-          const list = Array.isArray(data)
-            ? data.filter(Boolean)
-            : Object.entries(data).map(([id, val]) => ({ id, ...val }));
-          tires = list.length ? list : [...DEFAULT_TIRES];
-          saveLocal(tires);
-          syncBanner.textContent = "Conectado a Firebase Realtime Database";
-        } else {
-          tires = loadLocal();
-          syncBanner.textContent = "Firebase vacío: mostrando respaldo local";
-        }
-      } catch {
-        tires = loadLocal();
-        syncBanner.textContent = "Modo local (revisa URL o reglas de Firebase si no sube)";
+        tires = normalizeData(data);
+        setBanner(`En vivo · ${tires.length} registro(s) en Firebase`, "ok");
+      } catch (err) {
+        tires = [];
+        setBanner(`Sin conexión a Firebase (${err.message}). Revisa URL o Reglas.`, "err");
       }
       renderGrid();
     }
 
-    async function syncToFirebase() {
-      saveLocal(tires);
-      const payload = {};
-      tires.forEach(item => { payload[item.id] = item; });
+    function startRealtimeStream() {
+      if (stream) stream.close();
+      if (!window.EventSource) return;
       try {
-        const res = await fetch(DB_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        syncBanner.textContent = "Guardado en Firebase Realtime Database";
-      } catch {
-        syncBanner.textContent = "Guardado en respaldo local (Firebase bloqueó escritura o URL)";
-      }
+        stream = new EventSource(TIRES_URL);
+        const onUpdate = () => fetchTires();
+        stream.addEventListener("put", onUpdate);
+        stream.addEventListener("patch", onUpdate);
+        stream.onerror = () => {
+          // Si las reglas bloquean SSE, fetchTires ya mostró el estado exacto
+        };
+      } catch {}
     }
 
     function renderStats() {
@@ -544,31 +557,35 @@
     function renderGrid() {
       const q = searchEl.value.trim().toLowerCase();
       const filtered = tires.filter(t =>
-        `${t.brand} ${t.size} ${t.cond}`.toLowerCase().includes(q)
+        `${t.brand || ""} ${t.size || ""} ${t.cond || ""}`.toLowerCase().includes(q)
       );
       renderStats();
 
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No se encontraron llantas con ese filtro.</div>`;
+        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No hay llantas en Firebase para mostrar.</div>`;
         return;
       }
 
       gridEl.innerHTML = filtered.map(t => {
-        const imgSrc = t.photo && t.photo.trim()
-          ? t.photo.trim()
-          : generateGoodyearTireDataUrl(t.brand, t.size, t.cond);
-        const lowStock = Number(t.qty) <= 2;
+        const brand = t.brand || "Goodyear";
+        const size = t.size || "";
+        const cond = t.cond || "Nueva";
+        const imgSrc = t.photo && String(t.photo).trim()
+          ? String(t.photo).trim()
+          : generateGoodyearTireDataUrl(brand, size, cond);
+        const qty = Number(t.qty) || 0;
+        const lowStock = qty <= 2;
 
         return `
           <article class="card">
             <div class="tire-media">
-              <img src="${imgSrc}" alt="${t.brand} ${t.size}" />
+              <img src="${imgSrc}" alt="${brand} ${size}" />
             </div>
-            <h3 class="title">${t.brand} ${t.size}</h3>
-            <div class="meta">Estado: <strong>${t.cond}</strong></div>
-            <div class="price">$${Number(t.price).toFixed(2)}</div>
+            <h3 class="title">${brand} ${size}</h3>
+            <div class="meta">Estado: <strong>${cond}</strong></div>
+            <div class="price">$${(Number(t.price) || 0).toFixed(2)}</div>
             <div class="stock ${lowStock ? "low" : ""}">
-              ${Number(t.qty) > 0 ? `Disponible: ${t.qty} en stock` : "Agotada"}
+              ${qty > 0 ? `Disponible: ${qty} en stock` : "Agotada"}
             </div>
             <div class="card-actions">
               <a class="btn btn-primary" href="tel:+18329890115">Cotizar</a>
@@ -586,11 +603,11 @@
       const item = tires.find(t => String(t.id) === String(id));
       if (!item) return;
       document.getElementById("editId").value = item.id;
-      document.getElementById("brandInput").value = item.brand;
-      document.getElementById("sizeInput").value = item.size;
-      document.getElementById("priceInput").value = item.price;
-      document.getElementById("qtyInput").value = item.qty;
-      document.getElementById("condInput").value = item.cond;
+      document.getElementById("brandInput").value = item.brand || "Goodyear";
+      document.getElementById("sizeInput").value = item.size || "";
+      document.getElementById("priceInput").value = item.price ?? 0;
+      document.getElementById("qtyInput").value = item.qty ?? 0;
+      document.getElementById("condInput").value = item.cond || "Nueva";
       document.getElementById("photoInput").value = item.photo || "";
       document.getElementById("saveTireBtn").textContent = "Actualizar llanta";
       document.getElementById("cancelEditBtn").style.display = "inline-flex";
@@ -598,16 +615,21 @@
     };
 
     window.deleteTire = async function(id) {
-      tires = tires.filter(t => String(t.id) !== String(id));
-      renderGrid();
-      await syncToFirebase();
+      setBanner("Borrando en Firebase...");
+      const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, { method: "DELETE" });
+      if (!res.ok) {
+        setBanner(`Error al borrar en Firebase (HTTP ${res.status}). Revisa Reglas.`, "err");
+        return;
+      }
+      await fetchTires();
     };
 
     document.getElementById("tireForm").addEventListener("submit", async e => {
       e.preventDefault();
       const editId = document.getElementById("editId").value;
+      const id = editId || String(Date.now());
       const entry = {
-        id: editId || String(Date.now()),
+        id,
         brand: document.getElementById("brandInput").value.trim() || "Goodyear",
         size: document.getElementById("sizeInput").value.trim(),
         price: Number(document.getElementById("priceInput").value) || 0,
@@ -616,14 +638,19 @@
         photo: document.getElementById("photoInput").value.trim()
       };
 
-      if (editId) {
-        tires = tires.map(t => String(t.id) === String(editId) ? entry : t);
-      } else {
-        tires.unshift(entry);
+      setBanner("Guardando en Firebase...");
+      const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      });
+
+      if (!res.ok) {
+        setBanner(`No cayó en Firebase (HTTP ${res.status}). Revisa Reglas.`, "err");
+        return;
       }
       resetForm();
-      renderGrid();
-      await syncToFirebase();
+      await fetchTires();
     });
 
     function resetForm() {
@@ -679,16 +706,12 @@
       renderGrid();
     });
 
-    document.getElementById("resetDemoBtn").addEventListener("click", async () => {
-      tires = [...DEFAULT_TIRES];
-      renderGrid();
-      await syncToFirebase();
-    });
-
+    document.getElementById("refreshBtn").addEventListener("click", fetchTires);
     searchEl.addEventListener("input", renderGrid);
     document.getElementById("searchBtn").addEventListener("click", renderGrid);
 
-    fetchFromFirebase();
+    fetchTires();
+    startRealtimeStream();
   </script>
 </body>
 </html>
