@@ -6,176 +6,212 @@
   <title>Galaxy Tire Shop — Catálogo e Inventario</title>
   <style>
     :root {
-      --amz-navy: #131921;
-      --amz-navy-light: #232f3e;
-      --amz-yellow: #febd69;
-      --amz-yellow-hover: #f3a847;
-      --amz-bg: #eef1f2;
-      --amz-card: #ffffff;
-      --amz-text: #0f1111;
-      --amz-muted: #565959;
-      --amz-border: #d5d9d9;
-      --amz-ok: #067d62;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --ink: #111317;
+      --muted: #5c626d;
+      --line: #e1e4e8;
+      --carbon: #15181e;
+      --carbon-2: #222731;
+      --accent: #c81e1e;
+      --accent-hover: #a91616;
+      --ok: #0f766e;
+      --warn: #b45309;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--amz-bg);
-      color: var(--amz-text);
+      background: var(--bg);
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
 
     .topbar {
-      background: var(--amz-navy);
+      background: var(--carbon);
       color: #fff;
-      padding: 10px 14px;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 3px solid var(--accent);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
     .brand {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 1.12rem;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.08rem;
       letter-spacing: -0.01em;
     }
-    .brand span { color: var(--amz-yellow); }
-    .search-wrap {
-      flex: 1 1 260px;
-      display: flex;
-      max-width: 640px;
+    .brand-mark {
+      width: 10px;
+      height: 22px;
+      border-radius: 3px;
+      background: var(--accent);
+      display: inline-block;
     }
-    .search-wrap input {
-      width: 100%;
+    .brand span { color: #f3f4f6; font-weight: 500; opacity: 0.85; }
+
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 560px;
+      display: flex;
+      background: var(--carbon-2);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .search-box input {
+      flex: 1;
       border: none;
+      background: transparent;
+      color: #fff;
       padding: 9px 12px;
-      border-radius: 7px 0 0 7px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
     }
-    .search-wrap button {
+    .search-box input::placeholder { color: #9ca3af; }
+    .search-box button {
       border: none;
-      background: var(--amz-yellow);
-      color: var(--amz-text);
+      background: var(--accent);
+      color: #fff;
       font-weight: 700;
-      padding: 0 15px;
-      border-radius: 0 7px 7px 0;
+      padding: 0 14px;
       cursor: pointer;
     }
-    .search-wrap button:hover { background: var(--amz-yellow-hover); }
+    .search-box button:hover { background: var(--accent-hover); }
 
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
     .btn {
-      border: 1px solid var(--amz-border);
-      background: #fff;
-      color: var(--amz-text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-primary {
-      background: var(--amz-yellow);
-      border-color: var(--amz-yellow-hover);
-    }
-    .btn-primary:hover { background: var(--amz-yellow-hover); }
-    .btn-pencil {
-      background: rgba(255, 255, 255, 0.08);
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-pencil {
       width: 38px;
       height: 36px;
       padding: 0;
-      border-radius: 9px;
-    }
-    .btn-pencil:hover {
-      background: rgba(254, 189, 105, 0.2);
-      border-color: var(--amz-yellow);
-      color: var(--amz-yellow);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.18);
+      color: #fff;
     }
     .btn-pencil.active {
-      background: var(--amz-yellow);
-      border-color: var(--amz-yellow-hover);
-      color: var(--amz-navy);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
-    .subbar {
-      background: var(--amz-navy-light);
-      color: #e7e9ec;
-      padding: 8px 14px;
-      font-size: 0.84rem;
+    .shop-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .shop-strip-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 9px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
+      gap: 10px 18px;
       align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
-    .subbar a { color: var(--amz-yellow); text-decoration: none; font-weight: 600; }
+    .shop-strip strong { color: var(--ink); }
+    .shop-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
 
-    .container { max-width: 1220px; margin: 16px auto; padding: 0 14px 56px; }
-    .sync-row {
+    .wrap { max-width: 1240px; margin: 16px auto 56px; padding: 0 16px; }
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .sync-banner { font-size: 0.84rem; color: var(--amz-muted); font-weight: 600; }
-    .sync-banner.err { color: #b12704; }
-    .sync-banner.ok { color: var(--amz-ok); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--carbon);
+      border-color: var(--carbon);
+      color: #fff;
+    }
+
+    .status-line { display: flex; align-items: center; gap: 8px; }
+    .banner { font-size: 0.83rem; font-weight: 700; color: var(--muted); }
+    .banner.ok { color: var(--ok); }
+    .banner.err { color: var(--accent); }
 
     .admin-panel {
       display: none;
-      background: var(--amz-card);
-      border: 1px solid var(--amz-border);
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(19, 25, 33, 0.08);
+      box-shadow: 0 10px 26px rgba(17, 19, 23, 0.06);
     }
     .admin-panel.active { display: block; }
-    .admin-header {
+    .admin-top {
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--amz-border);
       margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
     }
-    .stats-row {
+    .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
-    .stat-box {
-      background: #f8f9fa;
-      border: 1px solid var(--amz-border);
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 11px 13px;
+      padding: 10px 12px;
     }
-    .stat-box .lbl { font-size: 0.78rem; color: var(--amz-muted); }
-    .stat-box .val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .kpi small { display: block; font-size: 0.75rem; color: var(--muted); }
+    .kpi strong { font-size: 1.22rem; font-weight: 800; }
 
     .form-grid {
       display: grid;
@@ -183,87 +219,78 @@
       gap: 10px;
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.8rem; font-weight: 600; color: var(--amz-muted); }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
     .field input, .field select {
       padding: 9px 11px;
-      border: 1px solid #9aa0a6;
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
       font-size: 0.94rem;
       background: #fff;
     }
-    .field input:focus, .field select:focus {
-      outline: 2px solid rgba(254, 189, 105, 0.55);
-      border-color: var(--amz-navy-light);
-    }
-    .size-row {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
+    .size-row { display: flex; gap: 6px; }
     .size-row input { flex: 1; min-width: 0; }
     .dots-btn {
-      border: 1px solid #9aa0a6;
-      background: #f2f4f5;
-      color: var(--amz-text);
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: var(--bg);
+      border-radius: 9px;
       padding: 0 12px;
       font-weight: 800;
-      font-size: 1rem;
-      line-height: 1;
       cursor: pointer;
     }
     .dots-btn.free-mode {
-      background: var(--amz-yellow);
-      border-color: var(--amz-yellow-hover);
-      color: var(--amz-navy);
+      background: var(--carbon);
+      border-color: var(--carbon);
+      color: #fff;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
     }
     .card {
-      background: var(--amz-card);
-      border: 1px solid var(--amz-border);
-      border-radius: 12px;
-      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(19, 25, 33, 0.04);
+      box-shadow: 0 4px 14px rgba(17, 19, 23, 0.04);
     }
-    .tire-media {
-      width: 100%;
+    .media {
+      position: relative;
       aspect-ratio: 4 / 3;
-      border-radius: 9px;
-      overflow: hidden;
-      background: #0e1217;
+      background: #0d1015;
     }
-    .tire-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(17, 19, 23, 0.85);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
     }
-    .title { font-weight: 700; font-size: 1.02rem; margin: 0; }
-    .meta { font-size: 0.84rem; color: var(--amz-muted); }
-    .price { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; }
-    .stock { font-size: 0.82rem; font-weight: 700; color: var(--amz-ok); }
-    .stock.low { color: #b12704; }
-    .card-actions {
-      margin-top: auto;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .card-actions .btn { flex: 1; justify-content: center; padding: 7px 9px; font-size: 0.82rem; }
+    .card-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
+    .price { font-size: 1.32rem; font-weight: 900; color: var(--ink); }
+    .stock { font-size: 0.8rem; font-weight: 800; color: var(--ok); }
+    .stock.low { color: var(--warn); }
+    .card-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .card-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.82rem; }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
+      background: rgba(0,0,0,0.6);
       z-index: 80;
       align-items: center;
       justify-content: center;
@@ -271,21 +298,19 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff;
+      background: var(--surface);
       width: 100%;
       max-width: 390px;
       border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.3);
     }
-    .modal h3 { margin: 0 0 6px; }
-    .modal p { margin: 0 0 12px; font-size: 0.88rem; color: var(--amz-muted); }
     .pwd-box { position: relative; display: flex; align-items: center; }
     .pwd-box input {
       width: 100%;
       padding: 10px 44px 10px 12px;
-      border: 1px solid #888c8c;
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
       font-size: 1rem;
     }
     .eye-btn {
@@ -296,22 +321,23 @@
       cursor: pointer;
       padding: 6px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--amz-navy-light);
+      color: var(--carbon);
     }
-    .error-msg { color: #b12704; font-size: 0.83rem; min-height: 18px; margin-top: 6px; }
+    .error-msg { color: var(--accent); font-size: 0.83rem; min-height: 18px; margin-top: 6px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Galaxy <span>Tire Shop</span></div>
-    <div class="search-wrap">
-      <input id="searchInput" type="search" placeholder="Buscar medida, marca (ej. Goodyear, 205/55R16)..." />
-      <button id="searchBtn" type="button">Buscar</button>
-    </div>
-    <div class="nav-actions">
+    <div class="topbar-inner">
+      <div class="brand">
+        <i class="brand-mark"></i>
+        Galaxy <span>Tire Shop</span>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Buscar medida o marca (235/40R19, Goodyear...)" />
+        <button id="searchBtn" type="button">Buscar</button>
+      </div>
       <button id="adminToggleBtn" class="btn btn-pencil" type="button" aria-label="Editar inventario" title="Editar inventario">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
@@ -321,35 +347,42 @@
     </div>
   </header>
 
-  <div class="subbar">
-    <div>19172 Galaxy Blvd, New Caney, TX 77357 · Tel: (832) 989-0115</div>
-    <div>
-      <a href="tel:+18329890115">Llamar</a> ·
-      <a target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Maps</a>
+  <div class="shop-strip">
+    <div class="shop-strip-inner">
+      <div><strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · Balanceo, montaje y revisión</div>
+      <div class="shop-links">
+        <a href="tel:+18329890115">(832) 989-0115</a> ·
+        <a target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Cómo llegar</a>
+      </div>
     </div>
   </div>
 
-  <main class="container">
-    <div class="sync-row">
-      <div id="syncBanner" class="sync-banner">Buscando...</div>
-      <button id="refreshBtn" class="btn" type="button">Actualizar</button>
+  <main class="wrap">
+    <div class="toolbar">
+      <div id="chips" class="chips">
+        <button class="chip active" type="button" data-cond="ALL">Todas</button>
+        <button class="chip" type="button" data-cond="Usada">Usada</button>
+        <button class="chip" type="button" data-cond="Nueva">Nueva</button>
+      </div>
+      <div class="status-line">
+        <div id="syncBanner" class="banner">Buscando...</div>
+        <button id="refreshBtn" class="btn" type="button">Actualizar</button>
+      </div>
     </div>
 
-    <section id="adminPanel" class="admin-panel" aria-label="Administración de inventario">
-      <div class="admin-header">
+    <section id="adminPanel" class="admin-panel" aria-label="Inventario">
+      <div class="admin-top">
         <div>
-          <h2 style="margin:0;font-size:1.15rem;">Inventario</h2>
-          <div style="font-size:0.83rem;color:var(--amz-muted);">Duplicados con misma marca, medida y estado suman cantidad.</div>
+          <h2 style="margin:0;font-size:1.12rem;">Inventario</h2>
+          <div style="font-size:0.82rem;color:var(--muted);">Misma medida y estado (incluyendo Otra/Otros) suman cantidad.</div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
-        </div>
+        <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-box"><div class="lbl">Registros</div><div id="statModels" class="val">0</div></div>
-        <div class="stat-box"><div class="lbl">Unidades totales</div><div id="statUnits" class="val">0</div></div>
-        <div class="stat-box"><div class="lbl">Valor estimado</div><div id="statValue" class="val">$0</div></div>
+      <div class="kpis">
+        <div class="kpi"><small>Registros</small><strong id="statModels">0</strong></div>
+        <div class="kpi"><small>Unidades</small><strong id="statUnits">0</strong></div>
+        <div class="kpi"><small>Valor estimado</small><strong id="statValue">$0</strong></div>
       </div>
 
       <form id="tireForm" class="form-grid">
@@ -376,27 +409,13 @@
         <div class="field">
           <label id="sizeLabel" for="sizeInput">Medida (auto / y R)</label>
           <div class="size-row">
-            <input
-              id="sizeInput"
-              type="text"
-              inputmode="decimal"
-              autocapitalize="off"
-              autocomplete="off"
-              placeholder="225/55R16"
-              required
-            />
-            <button
-              id="freeSizeBtn"
-              class="dots-btn"
-              type="button"
-              title="Modo libre (...): teclado de letras"
-              aria-pressed="false"
-            >...</button>
+            <input id="sizeInput" type="text" inputmode="decimal" autocapitalize="off" autocomplete="off" placeholder="225/55R16" required />
+            <button id="freeSizeBtn" class="dots-btn" type="button" title="Teclado libre" aria-pressed="false">...</button>
           </div>
         </div>
         <div class="field">
           <label for="priceInput">Precio (USD)</label>
-          <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="95" required />
+          <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="50" required />
         </div>
         <div class="field">
           <label for="qtyInput">Cantidad</label>
@@ -414,8 +433,8 @@
           <input id="photoInput" type="url" placeholder="https://..." />
         </div>
         <div style="grid-column: 1 / -1; display:flex; gap:8px;">
-          <button type="submit" class="btn btn-primary" id="saveTireBtn">Guardar llanta</button>
-          <button type="button" class="btn" id="cancelEditBtn" style="display:none;">Cancelar edición</button>
+          <button type="submit" class="btn btn-accent" id="saveTireBtn">Guardar llanta</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none;">Cancelar</button>
         </div>
       </form>
     </section>
@@ -425,8 +444,8 @@
 
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal">
-      <h3 id="authTitle">Acceso Administrador</h3>
-      <p>Ingresa la contraseña para editar el inventario.</p>
+      <h3 id="authTitle" style="margin:0 0 6px;">Acceso Administrador</h3>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">Ingresa la contraseña para editar.</p>
       <form id="authForm">
         <div class="pwd-box">
           <input id="pwdInput" type="password" autocomplete="current-password" placeholder="Contraseña" required />
@@ -440,7 +459,7 @@
         <div id="authError" class="error-msg"></div>
         <div class="modal-actions">
           <button type="button" class="btn" id="cancelAuthBtn">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Entrar</button>
+          <button type="submit" class="btn btn-accent">Entrar</button>
         </div>
       </form>
     </div>
@@ -461,6 +480,7 @@
     let isAdmin = false;
     let stream = null;
     let freeSizeMode = false;
+    let activeCond = "ALL";
 
     const gridEl = document.getElementById("grid");
     const searchEl = document.getElementById("searchInput");
@@ -474,6 +494,16 @@
     const sizeInput = document.getElementById("sizeInput");
     const freeSizeBtn = document.getElementById("freeSizeBtn");
     const sizeLabel = document.getElementById("sizeLabel");
+
+    function normBrand(b) {
+      const s = String(b || "").trim().toLowerCase();
+      if (s === "otra" || s === "otros") return "otros";
+      return s;
+    }
+
+    function normKey(brand, size, cond) {
+      return `${normBrand(brand)}|${String(size || "").trim().toLowerCase()}|${String(cond || "usada").trim().toLowerCase()}`;
+    }
 
     function setAdminPencilState() {
       adminToggleBtn.classList.toggle("active", isAdmin && adminPanel.classList.contains("active"));
@@ -498,37 +528,41 @@
     sizeInput.addEventListener("input", () => {
       if (freeSizeMode) return;
       const digitsOnly = sizeInput.value.replace(/\D/g, "");
-      if (!digitsOnly) {
-        sizeInput.value = "";
-        return;
-      }
+      if (!digitsOnly) { sizeInput.value = ""; return; }
       const width = digitsOnly.slice(0, 3);
       const profile = digitsOnly.slice(3, 5);
       const rim = digitsOnly.slice(5, 7);
-
       let formatted = width;
       if (digitsOnly.length >= 3) formatted += "/";
       if (profile.length > 0) formatted += profile;
       if (digitsOnly.length >= 5) formatted += "R";
       if (rim.length > 0) formatted += rim;
-
       sizeInput.value = formatted;
+    });
+
+    document.querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        ch.classList.add("active");
+        activeCond = ch.dataset.cond;
+        renderGrid();
+      });
     });
 
     function setBanner(msg, type = "") {
       syncBanner.textContent = msg;
-      syncBanner.className = `sync-banner ${type}`.trim();
+      syncBanner.className = `banner ${type}`.trim();
     }
 
-    function generateGoodyearTireDataUrl(brand, size, cond) {
+    function generateTireDataUrl(brand, size, cond) {
       const canvas = document.createElement("canvas");
       canvas.width = 640;
       canvas.height = 480;
       const ctx = canvas.getContext("2d");
 
-      const bg = ctx.createRadialGradient(480, 100, 30, 320, 240, 560);
-      bg.addColorStop(0, "#333d4b");
-      bg.addColorStop(0.5, "#151a22");
+      const bg = ctx.createRadialGradient(480, 90, 30, 320, 240, 560);
+      bg.addColorStop(0, "#333a45");
+      bg.addColorStop(0.55, "#15181e");
       bg.addColorStop(1, "#07090c");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 640, 480);
@@ -578,8 +612,9 @@
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 44, -Math.PI / 2, false, "#e3e8ee", 20);
-      drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 44, Math.PI / 2, true, "#c7d0da", 19);
+      const labelBrand = normBrand(brand) === "otros" ? "OTROS" : (brand || "OTROS").toUpperCase();
+      drawArcWord(ctx, labelBrand, cx, cy, rOuter - 44, -Math.PI / 2, false, "#e5e7eb", 20);
+      drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 44, Math.PI / 2, true, "#cbd5e1", 19);
 
       const rim = ctx.createRadialGradient(cx - 28, cy - 30, 8, cx, cy, rRim);
       rim.addColorStop(0, "#f2f6fa");
@@ -592,24 +627,6 @@
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, rRim - 3, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(a);
-        ctx.fillStyle = "rgba(20, 24, 30, 0.35)";
-        ctx.beginPath();
-        ctx.roundRect(-8, -rRim + 8, 16, rRim - 40, 6);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      ctx.beginPath();
       ctx.arc(cx, cy, 32, 0, Math.PI * 2);
       ctx.fillStyle = "#111419";
       ctx.fill();
@@ -619,23 +636,10 @@
         const bx = cx + Math.cos(a) * 56;
         const by = cy + Math.sin(a) * 56;
         ctx.beginPath();
-        ctx.arc(bx + 1.5, by + 2, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0,0,0,0.6)";
-        ctx.fill();
-        ctx.beginPath();
         ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = "#2b3038";
         ctx.fill();
       }
-
-      const badge = (cond || "USADA").toUpperCase();
-      ctx.fillStyle = "rgba(19, 25, 33, 0.92)";
-      ctx.fillRect(14, 14, 88, 28);
-      ctx.fillStyle = "#febd69";
-      ctx.font = "700 13px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(badge, 58, 28);
 
       return canvas.toDataURL("image/png");
     }
@@ -647,7 +651,6 @@
       ctx.font = `700 ${fontSize}px Arial, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-
       const totalAngle = Math.min(chars.length * 0.115, Math.PI * 0.72);
       const step = chars.length > 1 ? totalAngle / (chars.length - 1) : 0;
 
@@ -675,9 +678,7 @@
     function normalizeData(data) {
       if (!data || typeof data !== "object") return [];
       if (Array.isArray(data)) {
-        return data
-          .map((val, idx) => (val ? { id: String(val.id ?? idx), ...val } : null))
-          .filter(Boolean);
+        return data.map((val, idx) => (val ? { id: String(val.id ?? idx), ...val } : null)).filter(Boolean);
       }
       return Object.entries(data).map(([id, val]) => ({ id, ...(val || {}) }));
     }
@@ -709,53 +710,55 @@
     }
 
     function renderStats() {
-      const models = tires.length;
       const units = tires.reduce((acc, t) => acc + (Number(t.qty) || 0), 0);
       const value = tires.reduce((acc, t) => acc + (Number(t.price) || 0) * (Number(t.qty) || 0), 0);
-      document.getElementById("statModels").textContent = models;
+      document.getElementById("statModels").textContent = tires.length;
       document.getElementById("statUnits").textContent = units;
       document.getElementById("statValue").textContent = "$" + value.toLocaleString("en-US", { maximumFractionDigits: 0 });
     }
 
     function renderGrid() {
       const q = searchEl.value.trim().toLowerCase();
-      const filtered = tires.filter(t =>
-        `${t.brand || ""} ${t.size || ""} ${t.cond || ""}`.toLowerCase().includes(q)
-      );
+      const filtered = tires.filter(t => {
+        const condOk = activeCond === "ALL" || String(t.cond || "Usada").toLowerCase() === activeCond.toLowerCase();
+        const textOk = `${t.brand || ""} ${t.size || ""} ${t.cond || ""}`.toLowerCase().includes(q);
+        return condOk && textOk;
+      });
       renderStats();
 
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No hay llantas para mostrar.</div>`;
+        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;padding:24px;text-align:center;">No hay llantas para mostrar.</div>`;
         return;
       }
 
       gridEl.innerHTML = filtered.map(t => {
-        const brand = t.brand || "Otros";
+        const brand = normBrand(t.brand) === "otros" ? "Otros" : (t.brand || "Otros");
         const size = t.size || "";
         const cond = t.cond || "Usada";
-        const imgSrc = t.photo && String(t.photo).trim()
-          ? String(t.photo).trim()
-          : generateGoodyearTireDataUrl(brand, size, cond);
+        const imgSrc = t.photo && String(t.photo).trim() ? String(t.photo).trim() : generateTireDataUrl(brand, size, cond);
         const qty = Number(t.qty) || 0;
         const lowStock = qty <= 2;
 
         return `
           <article class="card">
-            <div class="tire-media">
+            <div class="media">
+              <span class="pill">${cond.toUpperCase()}</span>
               <img src="${imgSrc}" alt="${brand} ${size}" />
             </div>
-            <h3 class="title">${brand} ${size}</h3>
-            <div class="meta">Estado: <strong>${cond}</strong></div>
-            <div class="price">$${(Number(t.price) || 0).toFixed(2)}</div>
-            <div class="stock ${lowStock ? "low" : ""}">
-              ${qty > 0 ? `Disponible: ${qty} en stock` : "Agotada"}
-            </div>
-            <div class="card-actions">
-              <a class="btn btn-primary" href="tel:+18329890115">Cotizar</a>
-              ${isAdmin ? `
-                <button class="btn" type="button" onclick="startEdit('${t.id}')">Editar</button>
-                <button class="btn" type="button" onclick="deleteTire('${t.id}')">Borrar</button>
-              ` : ""}
+            <div class="card-body">
+              <h3 class="card-title">${brand} ${size}</h3>
+              <div class="card-sub">Galaxy Tire Shop · New Caney</div>
+              <div class="price-row">
+                <div class="price">$${(Number(t.price) || 0).toFixed(2)}</div>
+                <div class="stock ${lowStock ? "low" : ""}">${qty > 0 ? `${qty} en stock` : "Agotada"}</div>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-accent" href="tel:+18329890115">Cotizar</a>
+                ${isAdmin ? `
+                  <button class="btn" type="button" onclick="startEdit('${t.id}')">Editar</button>
+                  <button class="btn" type="button" onclick="deleteTire('${t.id}')">Borrar</button>
+                ` : ""}
+              </div>
             </div>
           </article>
         `;
@@ -766,7 +769,7 @@
       const item = tires.find(t => String(t.id) === String(id));
       if (!item) return;
       document.getElementById("editId").value = item.id;
-      const brand = item.brand || "Otros";
+      const brand = normBrand(item.brand) === "otros" ? "Otros" : (item.brand || "Otros");
       brandSelect.value = KNOWN_BRANDS.includes(brand) ? brand : "Otros";
       const sizeVal = item.size || "";
       setFreeSizeMode(!/^\d{3}\/\d{2}R\d{2}$/i.test(sizeVal) && sizeVal.length > 0);
@@ -783,10 +786,7 @@
     window.deleteTire = async function(id) {
       setBanner("Borrando...");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, { method: "DELETE" });
-      if (!res.ok) {
-        setBanner(`Error al borrar (HTTP ${res.status}).`, "err");
-        return;
-      }
+      if (!res.ok) { setBanner(`Error al borrar (HTTP ${res.status}).`, "err"); return; }
       await fetchTires("Borrado");
     };
 
@@ -800,20 +800,14 @@
       const cond = (document.getElementById("condInput").value || "Usada").trim();
       const photo = document.getElementById("photoInput").value.trim();
 
-      const norm = v => String(v || "").trim().toLowerCase();
-      const match = !editId
-        ? tires.find(t =>
-            norm(t.size) === norm(size) &&
-            norm(t.brand) === norm(brand) &&
-            norm(t.cond) === norm(cond)
-          )
-        : null;
+      const targetKey = normKey(brand, size, cond);
+      const match = !editId ? tires.find(t => normKey(t.brand, t.size, t.cond) === targetKey) : null;
 
       const id = editId || (match ? String(match.id) : String(Date.now()));
       const newQty = match ? (Number(match.qty) || 0) + qty : qty;
       const entry = {
         id,
-        brand,
+        brand: match ? (normBrand(match.brand) === "otros" ? "Otros" : match.brand) : brand,
         size,
         price: price > 0 ? price : (match ? Number(match.price) || 0 : 0),
         qty: newQty,
@@ -828,10 +822,7 @@
         body: JSON.stringify(entry)
       });
 
-      if (!res.ok) {
-        setBanner(`Error al guardar (HTTP ${res.status}).`, "err");
-        return;
-      }
+      if (!res.ok) { setBanner(`Error al guardar (HTTP ${res.status}).`, "err"); return; }
       resetForm();
       await fetchTires(match ? `+${qty} sumadas (total: ${newQty})` : "Guardado");
     });
@@ -870,9 +861,7 @@
         : `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"/><line x1="1" y1="1" x2="23" y2="23"/>`;
     });
 
-    document.getElementById("cancelAuthBtn").addEventListener("click", () => {
-      authModal.classList.remove("open");
-    });
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
 
     document.getElementById("authForm").addEventListener("submit", e => {
       e.preventDefault();
