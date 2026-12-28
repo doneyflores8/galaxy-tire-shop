@@ -97,8 +97,7 @@
       align-items: center;
       gap: 6px;
     }
-    .icon-link {
-      width: 38px;
+    .icon-link, .lang-btn {
       height: 36px;
       border-radius: 9px;
       display: inline-flex;
@@ -109,14 +108,24 @@
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.18);
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
     }
-    .icon-link:hover {
+    .icon-link { width: 38px; }
+    .lang-btn {
+      padding: 0 9px;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .icon-link:hover, .lang-btn:hover {
       background: rgba(255,255,255,0.16);
       border-color: rgba(255,255,255,0.32);
       transform: translateY(-1px);
     }
     .icon-link.fb:hover { border-color: #3b82f6; color: #60a5fa; }
     .icon-link.wa:hover { border-color: #22c55e; color: #4ade80; }
+    .lang-btn:hover { border-color: #f3f4f6; }
 
     .btn {
       border: 1px solid var(--line);
@@ -409,6 +418,17 @@
         <button id="searchBtn" type="button">Buscar</button>
       </div>
       <div class="top-actions">
+        <button id="langToggleBtn" class="lang-btn" type="button" aria-label="Cambiar idioma" title="ES / EN / 中文">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 8 6 6"/>
+            <path d="m4 14 6-6 2-3"/>
+            <path d="M2 5h12"/>
+            <path d="M7 2h1"/>
+            <path d="m22 22-5-10-5 10"/>
+            <path d="M14 18h6"/>
+          </svg>
+          <span id="langCode">ES</span>
+        </button>
         <a
           class="icon-link fb"
           target="_blank"
@@ -445,10 +465,10 @@
 
   <div class="shop-strip">
     <div class="shop-strip-inner">
-      <div><strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · Balanceo, montaje y revisión</div>
+      <div id="stripInfo"><strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · Balanceo, montaje y revisión</div>
       <div class="shop-links">
         <a href="tel:+18329890115">(832) 989-0115</a> ·
-        <a target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Cómo llegar</a>
+        <a id="mapsLink" target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Cómo llegar</a>
       </div>
     </div>
   </div>
@@ -469,22 +489,22 @@
     <section id="adminPanel" class="admin-panel" aria-label="Inventario">
       <div class="admin-top">
         <div>
-          <h2 style="margin:0;font-size:1.12rem;">Inventario</h2>
-          <div style="font-size:0.82rem;color:var(--muted);">Misma medida y estado (incluyendo Otra/Otros) suman cantidad.</div>
+          <h2 id="adminTitle" style="margin:0;font-size:1.12rem;">Inventario</h2>
+          <div id="adminHint" style="font-size:0.82rem;color:var(--muted);">Misma medida y estado (incluyendo Otra/Otros) suman cantidad.</div>
         </div>
         <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><small>Registros</small><strong id="statModels">0</strong></div>
-        <div class="kpi"><small>Unidades</small><strong id="statUnits">0</strong></div>
-        <div class="kpi"><small>Valor estimado</small><strong id="statValue">$0</strong></div>
+        <div class="kpi"><small id="lblRecords">Registros</small><strong id="statModels">0</strong></div>
+        <div class="kpi"><small id="lblUnits">Unidades</small><strong id="statUnits">0</strong></div>
+        <div class="kpi"><small id="lblValue">Valor estimado</small><strong id="statValue">$0</strong></div>
       </div>
 
       <form id="tireForm" class="form-grid">
         <input type="hidden" id="editId" />
         <div class="field">
-          <label for="brandSelect">Marca</label>
+          <label id="lblBrand" for="brandSelect">Marca</label>
           <select id="brandSelect" required>
             <option value="Goodyear" selected>Goodyear</option>
             <option value="Michelin">Michelin</option>
@@ -510,22 +530,22 @@
           </div>
         </div>
         <div class="field">
-          <label for="priceInput">Precio (USD)</label>
+          <label id="lblPrice" for="priceInput">Precio (USD)</label>
           <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="50" required />
         </div>
         <div class="field">
-          <label for="qtyInput">Cantidad</label>
+          <label id="lblQty" for="qtyInput">Cantidad</label>
           <input id="qtyInput" type="number" min="1" inputmode="numeric" placeholder="2" required />
         </div>
         <div class="field">
-          <label for="condInput">Estado</label>
+          <label id="lblCond" for="condInput">Estado</label>
           <select id="condInput">
             <option value="Usada" selected>Usada</option>
             <option value="Nueva">Nueva</option>
           </select>
         </div>
         <div class="field" style="grid-column: 1 / -1;">
-          <label for="photoInput">Foto real (opcional)</label>
+          <label id="lblPhoto" for="photoInput">Foto real (opcional)</label>
           <input id="photoInput" type="url" placeholder="https://..." />
         </div>
         <div style="grid-column: 1 / -1; display:flex; gap:8px;">
@@ -541,7 +561,7 @@
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal">
       <h3 id="authTitle" style="margin:0 0 6px;">Acceso Administrador</h3>
-      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">Ingresa la contraseña para editar.</p>
+      <p id="authDesc" style="margin:0 0 12px;font-size:0.86rem;color:var(--muted);">Ingresa la contraseña para editar.</p>
       <form id="authForm">
         <div class="pwd-box">
           <input id="pwdInput" type="password" autocomplete="current-password" placeholder="Contraseña" required />
@@ -555,7 +575,7 @@
         <div id="authError" class="error-msg"></div>
         <div class="modal-actions">
           <button type="button" class="btn" id="cancelAuthBtn">Cancelar</button>
-          <button type="submit" class="btn btn-accent">Entrar</button>
+          <button type="submit" class="btn btn-accent" id="authSubmitBtn">Entrar</button>
         </div>
       </form>
     </div>
@@ -565,10 +585,10 @@
     <div class="footer-inner">
       <div class="footer-meta">
         <strong>Galaxy Tire Shop</strong> · 19172 Galaxy Blvd, New Caney, TX 77357
-        <small>Tel: (832) 989-0115 · Inventario en tiempo real</small>
+        <small id="footerMeta">Tel: (832) 989-0115 · Inventario en tiempo real</small>
       </div>
       <nav class="social-row" aria-label="Redes sociales y contacto">
-        <a class="social-btn" href="tel:+18329890115">Llamar</a>
+        <a id="footCall" class="social-btn" href="tel:+18329890115">Llamar</a>
         <a class="social-btn" target="_blank" rel="noopener" href="https://wa.me/18329890115">WhatsApp</a>
         <a class="social-btn" target="_blank" rel="noopener" href="https://www.facebook.com/share/1EzdKZZMYH/?mibextid=wwXIfr">Facebook</a>
         <a class="social-btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Maps</a>
@@ -586,6 +606,156 @@
       "Continental", "Pirelli", "Yokohama", "Cooper", "Hankook",
       "Toyo", "Falken", "Nitto", "Otros"
     ];
+
+    const LANGS = ["es", "en", "zh"];
+    const I18N = {
+      es: {
+        code: "ES",
+        searchPh: "Buscar medida o marca (235/40R19, Goodyear...)",
+        searchBtn: "Buscar",
+        strip: "<strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · Balanceo, montaje y revisión",
+        maps: "Cómo llegar",
+        all: "Todas",
+        used: "Usada",
+        newCond: "Nueva",
+        searching: "Buscando...",
+        updated: "Actualizado",
+        recordsWord: "registro(s)",
+        refresh: "Actualizar",
+        adminTitle: "Inventario",
+        adminHint: "Misma medida y estado (incluyendo Otra/Otros) suman cantidad.",
+        logout: "Cerrar sesión",
+        lblRecords: "Registros",
+        lblUnits: "Unidades",
+        lblValue: "Valor estimado",
+        lblBrand: "Marca",
+        sizeAuto: "Medida (auto / y R)",
+        sizeFree: "Medida (teclado libre ...)",
+        sizeFreePh: "Escribe con teclado normal...",
+        lblPrice: "Precio (USD)",
+        lblQty: "Cantidad",
+        lblCond: "Estado",
+        lblPhoto: "Foto real (opcional)",
+        save: "Guardar llanta",
+        update: "Actualizar llanta",
+        cancel: "Cancelar",
+        empty: "No hay llantas para mostrar.",
+        subCard: "Galaxy Tire Shop · New Caney",
+        inStock: n => `${n} en stock`,
+        outOfStock: "Agotada",
+        quote: "Cotizar",
+        edit: "Editar",
+        del: "Borrar",
+        authTitle: "Acceso Administrador",
+        authDesc: "Ingresa la contraseña para editar.",
+        pwdPh: "Contraseña",
+        enter: "Entrar",
+        wrongPwd: "Contraseña incorrecta.",
+        footerMeta: "Tel: (832) 989-0115 · Inventario en tiempo real",
+        call: "Llamar",
+        condMap: { Usada: "Usada", Nueva: "Nueva" },
+        brandOthers: "Otros"
+      },
+      en: {
+        code: "EN",
+        searchPh: "Search size or brand (235/40R19, Goodyear...)",
+        searchBtn: "Search",
+        strip: "<strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · Balancing, mounting & inspection",
+        maps: "Directions",
+        all: "All",
+        used: "Used",
+        newCond: "New",
+        searching: "Searching...",
+        updated: "Updated",
+        recordsWord: "record(s)",
+        refresh: "Refresh",
+        adminTitle: "Inventory",
+        adminHint: "Same size and condition (including Other/Others) merge quantity.",
+        logout: "Sign out",
+        lblRecords: "Records",
+        lblUnits: "Units",
+        lblValue: "Est. value",
+        lblBrand: "Brand",
+        sizeAuto: "Size (auto / and R)",
+        sizeFree: "Size (free keyboard ...)",
+        sizeFreePh: "Type with normal keyboard...",
+        lblPrice: "Price (USD)",
+        lblQty: "Quantity",
+        lblCond: "Condition",
+        lblPhoto: "Real photo (optional)",
+        save: "Save tire",
+        update: "Update tire",
+        cancel: "Cancel",
+        empty: "No tires to display.",
+        subCard: "Galaxy Tire Shop · New Caney",
+        inStock: n => `${n} in stock`,
+        outOfStock: "Out of stock",
+        quote: "Quote",
+        edit: "Edit",
+        del: "Delete",
+        authTitle: "Admin Access",
+        authDesc: "Enter password to edit.",
+        pwdPh: "Password",
+        enter: "Enter",
+        wrongPwd: "Incorrect password.",
+        footerMeta: "Tel: (832) 989-0115 · Real-time inventory",
+        call: "Call",
+        condMap: { Usada: "Used", Nueva: "New" },
+        brandOthers: "Others"
+      },
+      zh: {
+        code: "中文",
+        searchPh: "搜索尺寸或品牌 (235/40R19, Goodyear...)",
+        searchBtn: "搜索",
+        strip: "<strong>19172 Galaxy Blvd, New Caney, TX 77357</strong> · 动平衡、安装与检测",
+        maps: "路线",
+        all: "全部",
+        used: "二手",
+        newCond: "全新",
+        searching: "搜索中...",
+        updated: "已更新",
+        recordsWord: "条记录",
+        refresh: "刷新",
+        adminTitle: "库存管理",
+        adminHint: "相同尺寸与成色（含其他）自动合并数量。",
+        logout: "退出登录",
+        lblRecords: "记录数",
+        lblUnits: "总数量",
+        lblValue: "预估价值",
+        lblBrand: "品牌",
+        sizeAuto: "尺寸 (自动 / 与 R)",
+        sizeFree: "尺寸 (自由输入 ...)",
+        sizeFreePh: "使用普通键盘输入...",
+        lblPrice: "价格 (USD)",
+        lblQty: "数量",
+        lblCond: "成色",
+        lblPhoto: "实拍图 (可选)",
+        save: "保存轮胎",
+        update: "更新轮胎",
+        cancel: "取消",
+        empty: "暂无可显示的轮胎。",
+        subCard: "Galaxy Tire Shop · New Caney",
+        inStock: n => `有货 ${n}`,
+        outOfStock: "售罄",
+        quote: "询价",
+        edit: "编辑",
+        del: "删除",
+        authTitle: "管理员登录",
+        authDesc: "输入密码以编辑库存。",
+        pwdPh: "密码",
+        enter: "登录",
+        wrongPwd: "密码错误。",
+        footerMeta: "电话: (832) 989-0115 · 实时库存",
+        call: "致电",
+        condMap: { Usada: "二手", Nueva: "全新" },
+        brandOthers: "其他"
+      }
+    };
+
+    let currentLang = "es";
+    let lastBannerKey = "updated";
+    let lastBannerExtra = "";
+    let lastBannerType = "";
 
     let tires = [];
     let isAdmin = false;
@@ -605,6 +775,10 @@
     const sizeInput = document.getElementById("sizeInput");
     const freeSizeBtn = document.getElementById("freeSizeBtn");
     const sizeLabel = document.getElementById("sizeLabel");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    const langCodeEl = document.getElementById("langCode");
+
+    function tDict() { return I18N[currentLang] || I18N.es; }
 
     function normBrand(b) {
       const s = String(b || "").trim().toLowerCase();
@@ -621,14 +795,15 @@
     }
 
     function setFreeSizeMode(enabled) {
+      const d = tDict();
       freeSizeMode = enabled;
       freeSizeBtn.classList.toggle("free-mode", enabled);
       freeSizeBtn.setAttribute("aria-pressed", String(enabled));
       sizeInput.type = "text";
       sizeInput.inputMode = enabled ? "text" : "decimal";
       sizeInput.autocapitalize = enabled ? "sentences" : "off";
-      sizeLabel.textContent = enabled ? "Medida (teclado libre ...)" : "Medida (auto / y R)";
-      sizeInput.placeholder = enabled ? "Escribe con teclado normal..." : "225/55R16";
+      sizeLabel.textContent = enabled ? d.sizeFree : d.sizeAuto;
+      sizeInput.placeholder = enabled ? d.sizeFreePh : "225/55R16";
     }
 
     freeSizeBtn.addEventListener("click", () => {
@@ -660,10 +835,69 @@
       });
     });
 
-    function setBanner(msg, type = "") {
-      syncBanner.textContent = msg;
+    function setBanner(key, type = "", extra = "") {
+      lastBannerKey = key;
+      lastBannerType = type;
+      lastBannerExtra = extra;
+      const d = tDict();
+      let text = d.updated;
+      if (key === "searching") text = d.searching;
+      else if (key === "updated") text = `${d.updated} · ${tires.length} ${d.recordsWord}`;
+      else if (key === "saved") text = `${extra} · ${tires.length} ${d.recordsWord}`;
+      else if (key === "err") text = extra;
+      syncBanner.textContent = text;
       syncBanner.className = `banner ${type}`.trim();
     }
+
+    function applyLanguage() {
+      const d = tDict();
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
+      langCodeEl.textContent = d.code;
+      searchEl.placeholder = d.searchPh;
+      document.getElementById("searchBtn").textContent = d.searchBtn;
+      document.getElementById("stripInfo").innerHTML = d.strip;
+      document.getElementById("mapsLink").textContent = d.maps;
+      document.querySelector('.chip[data-cond="ALL"]').textContent = d.all;
+      document.querySelector('.chip[data-cond="Usada"]').textContent = d.used;
+      document.querySelector('.chip[data-cond="Nueva"]').textContent = d.newCond;
+      document.getElementById("refreshBtn").textContent = d.refresh;
+      document.getElementById("adminTitle").textContent = d.adminTitle;
+      document.getElementById("adminHint").textContent = d.adminHint;
+      document.getElementById("lockAdminBtn").textContent = d.logout;
+      document.getElementById("lblRecords").textContent = d.lblRecords;
+      document.getElementById("lblUnits").textContent = d.lblUnits;
+      document.getElementById("lblValue").textContent = d.lblValue;
+      document.getElementById("lblBrand").textContent = d.lblBrand;
+      document.getElementById("lblPrice").textContent = d.lblPrice;
+      document.getElementById("lblQty").textContent = d.lblQty;
+      document.getElementById("lblCond").textContent = d.lblCond;
+      document.getElementById("lblPhoto").textContent = d.lblPhoto;
+      document.getElementById("cancelEditBtn").textContent = d.cancel;
+      const isEditing = Boolean(document.getElementById("editId").value);
+      document.getElementById("saveTireBtn").textContent = isEditing ? d.update : d.save;
+      document.getElementById("authTitle").textContent = d.authTitle;
+      document.getElementById("authDesc").textContent = d.authDesc;
+      pwdInput.placeholder = d.pwdPh;
+      document.getElementById("authSubmitBtn").textContent = d.enter;
+      document.getElementById("cancelAuthBtn").textContent = d.cancel;
+      document.getElementById("footerMeta").textContent = d.footerMeta;
+      document.getElementById("footCall").textContent = d.call;
+
+      const condSelect = document.getElementById("condInput");
+      condSelect.options[0].textContent = d.used;
+      condSelect.options[1].textContent = d.newCond;
+      brandSelect.options[brandSelect.options.length - 1].textContent = d.brandOthers;
+
+      setFreeSizeMode(freeSizeMode);
+      setBanner(lastBannerKey, lastBannerType, lastBannerExtra);
+      renderGrid();
+    }
+
+    langToggleBtn.addEventListener("click", () => {
+      const idx = LANGS.indexOf(currentLang);
+      currentLang = LANGS[(idx + 1) % LANGS.length];
+      applyLanguage();
+    });
 
     function generateTireDataUrl(brand, size, cond) {
       const canvas = document.createElement("canvas");
@@ -723,7 +957,8 @@
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      const labelBrand = normBrand(brand) === "otros" ? "OTROS" : (brand || "OTROS").toUpperCase();
+      const d = tDict();
+      const labelBrand = normBrand(brand) === "otros" ? d.brandOthers.toUpperCase() : (brand || d.brandOthers).toUpperCase();
       drawArcWord(ctx, labelBrand, cx, cy, rOuter - 44, -Math.PI / 2, false, "#e5e7eb", 20);
       drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 44, Math.PI / 2, true, "#cbd5e1", 19);
 
@@ -794,17 +1029,17 @@
       return Object.entries(data).map(([id, val]) => ({ id, ...(val || {}) }));
     }
 
-    async function fetchTires(statusMsg = "Actualizado") {
-      setBanner("Buscando...");
+    async function fetchTires(statusKey = "updated", extraMsg = "") {
+      setBanner("searching");
       try {
         const res = await fetch(TIRES_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         tires = normalizeData(data);
-        setBanner(`${statusMsg} · ${tires.length} registro(s)`, "ok");
+        setBanner(statusKey, "ok", extraMsg);
       } catch (err) {
         tires = [];
-        setBanner(`Sin conexión (${err.message}).`, "err");
+        setBanner("err", "err", `Error (${err.message})`);
       }
       renderGrid();
     }
@@ -814,7 +1049,7 @@
       if (!window.EventSource) return;
       try {
         stream = new EventSource(TIRES_URL);
-        const onUpdate = () => fetchTires("Actualizado");
+        const onUpdate = () => fetchTires("updated");
         stream.addEventListener("put", onUpdate);
         stream.addEventListener("patch", onUpdate);
       } catch {}
@@ -829,6 +1064,7 @@
     }
 
     function renderGrid() {
+      const d = tDict();
       const q = searchEl.value.trim().toLowerCase();
       const filtered = tires.filter(t => {
         const condOk = activeCond === "ALL" || String(t.cond || "Usada").toLowerCase() === activeCond.toLowerCase();
@@ -838,36 +1074,37 @@
       renderStats();
 
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;padding:24px;text-align:center;">No hay llantas para mostrar.</div>`;
+        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;padding:24px;text-align:center;">${d.empty}</div>`;
         return;
       }
 
       gridEl.innerHTML = filtered.map(t => {
-        const brand = normBrand(t.brand) === "otros" ? "Otros" : (t.brand || "Otros");
+        const brand = normBrand(t.brand) === "otros" ? d.brandOthers : (t.brand || d.brandOthers);
         const size = t.size || "";
-        const cond = t.cond || "Usada";
-        const imgSrc = t.photo && String(t.photo).trim() ? String(t.photo).trim() : generateTireDataUrl(brand, size, cond);
+        const rawCond = t.cond || "Usada";
+        const condLabel = d.condMap[rawCond] || rawCond;
+        const imgSrc = t.photo && String(t.photo).trim() ? String(t.photo).trim() : generateTireDataUrl(brand, size, condLabel);
         const qty = Number(t.qty) || 0;
         const lowStock = qty <= 2;
 
         return `
           <article class="card">
             <div class="media">
-              <span class="pill">${cond.toUpperCase()}</span>
+              <span class="pill">${condLabel.toUpperCase()}</span>
               <img src="${imgSrc}" alt="${brand} ${size}" />
             </div>
             <div class="card-body">
               <h3 class="card-title">${brand} ${size}</h3>
-              <div class="card-sub">Galaxy Tire Shop · New Caney</div>
+              <div class="card-sub">${d.subCard}</div>
               <div class="price-row">
                 <div class="price">$${(Number(t.price) || 0).toFixed(2)}</div>
-                <div class="stock ${lowStock ? "low" : ""}">${qty > 0 ? `${qty} en stock` : "Agotada"}</div>
+                <div class="stock ${lowStock ? "low" : ""}">${qty > 0 ? d.inStock(qty) : d.outOfStock}</div>
               </div>
               <div class="card-actions">
-                <a class="btn btn-accent" href="tel:+18329890115">Cotizar</a>
+                <a class="btn btn-accent" href="tel:+18329890115">${d.quote}</a>
                 ${isAdmin ? `
-                  <button class="btn" type="button" onclick="startEdit('${t.id}')">Editar</button>
-                  <button class="btn" type="button" onclick="deleteTire('${t.id}')">Borrar</button>
+                  <button class="btn" type="button" onclick="startEdit('${t.id}')">${d.edit}</button>
+                  <button class="btn" type="button" onclick="deleteTire('${t.id}')">${d.del}</button>
                 ` : ""}
               </div>
             </div>
@@ -877,6 +1114,7 @@
     }
 
     window.startEdit = function(id) {
+      const d = tDict();
       const item = tires.find(t => String(t.id) === String(id));
       if (!item) return;
       document.getElementById("editId").value = item.id;
@@ -889,16 +1127,16 @@
       document.getElementById("qtyInput").value = item.qty ?? 1;
       document.getElementById("condInput").value = item.cond || "Usada";
       document.getElementById("photoInput").value = item.photo || "";
-      document.getElementById("saveTireBtn").textContent = "Actualizar llanta";
+      document.getElementById("saveTireBtn").textContent = d.update;
       document.getElementById("cancelEditBtn").style.display = "inline-flex";
       adminPanel.scrollIntoView({ behavior: "smooth" });
     };
 
     window.deleteTire = async function(id) {
-      setBanner("Borrando...");
+      setBanner("searching");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, { method: "DELETE" });
-      if (!res.ok) { setBanner(`Error al borrar (HTTP ${res.status}).`, "err"); return; }
-      await fetchTires("Borrado");
+      if (!res.ok) { setBanner("err", "err", `HTTP ${res.status}`); return; }
+      await fetchTires("updated");
     };
 
     document.getElementById("tireForm").addEventListener("submit", async e => {
@@ -926,26 +1164,27 @@
         photo: photo || (match ? (match.photo || "") : "")
       };
 
-      setBanner(match ? `Sumando +${qty}...` : "Guardando...");
+      setBanner("searching");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry)
       });
 
-      if (!res.ok) { setBanner(`Error al guardar (HTTP ${res.status}).`, "err"); return; }
+      if (!res.ok) { setBanner("err", "err", `HTTP ${res.status}`); return; }
       resetForm();
-      await fetchTires(match ? `+${qty} sumadas (total: ${newQty})` : "Guardado");
+      await fetchTires("saved", match ? `+${qty} (${newQty})` : "OK");
     });
 
     function resetForm() {
+      const d = tDict();
       document.getElementById("editId").value = "";
       document.getElementById("tireForm").reset();
       brandSelect.value = "Goodyear";
       document.getElementById("condInput").value = "Usada";
       document.getElementById("qtyInput").value = "2";
       setFreeSizeMode(false);
-      document.getElementById("saveTireBtn").textContent = "Guardar llanta";
+      document.getElementById("saveTireBtn").textContent = d.save;
       document.getElementById("cancelEditBtn").style.display = "none";
     }
 
@@ -983,7 +1222,7 @@
         setAdminPencilState();
         renderGrid();
       } else {
-        document.getElementById("authError").textContent = "Contraseña incorrecta.";
+        document.getElementById("authError").textContent = tDict().wrongPwd;
       }
     });
 
@@ -995,12 +1234,13 @@
       renderGrid();
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", () => fetchTires("Actualizado"));
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchTires("updated"));
     searchEl.addEventListener("input", renderGrid);
     document.getElementById("searchBtn").addEventListener("click", renderGrid);
 
     resetForm();
-    fetchTires("Actualizado");
+    applyLanguage();
+    fetchTires("updated");
     startRealtimeStream();
   </script>
 </body>
