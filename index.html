@@ -92,6 +92,32 @@
     }
     .search-box button:hover { background: var(--accent-hover); }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-link {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .icon-link:hover {
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.32);
+      transform: translateY(-1px);
+    }
+    .icon-link.fb:hover { border-color: #3b82f6; color: #60a5fa; }
+    .icon-link.wa:hover { border-color: #22c55e; color: #4ade80; }
+
     .btn {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -382,12 +408,38 @@
         <input id="searchInput" type="search" placeholder="Buscar medida o marca (235/40R19, Goodyear...)" />
         <button id="searchBtn" type="button">Buscar</button>
       </div>
-      <button id="adminToggleBtn" class="btn btn-pencil" type="button" aria-label="Editar inventario" title="Editar inventario">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-          <path d="m15 5 4 4"/>
-        </svg>
-      </button>
+      <div class="top-actions">
+        <a
+          class="icon-link fb"
+          target="_blank"
+          rel="noopener"
+          href="https://www.facebook.com/share/1EzdKZZMYH/?mibextid=wwXIfr"
+          aria-label="Facebook"
+          title="Facebook"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z"/>
+          </svg>
+        </a>
+        <a
+          class="icon-link wa"
+          target="_blank"
+          rel="noopener"
+          href="https://wa.me/18329890115"
+          aria-label="WhatsApp"
+          title="WhatsApp"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.54 2 2.08 6.45 2.08 11.95c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.47.8 3.13 1.22 4.86 1.22 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.78 14.12c-.24.68-1.4 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.83-4.2-4.98-4.4-.15-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.14 1.02-2.44.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.03.9 2.18.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/>
+          </svg>
+        </a>
+        <button id="adminToggleBtn" class="btn btn-pencil" type="button" aria-label="Editar inventario" title="Editar inventario">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            <path d="m15 5 4 4"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
