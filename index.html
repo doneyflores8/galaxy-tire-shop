@@ -304,20 +304,46 @@
       <form id="tireForm" class="form-grid">
         <input type="hidden" id="editId" />
         <div class="field">
-          <label for="brandInput">Marca</label>
-          <input id="brandInput" type="text" value="Goodyear" required />
+          <label for="brandSelect">Marca</label>
+          <select id="brandSelect" required>
+            <option value="Goodyear" selected>Goodyear</option>
+            <option value="Michelin">Michelin</option>
+            <option value="BFGoodrich">BFGoodrich</option>
+            <option value="Bridgestone">Bridgestone</option>
+            <option value="Firestone">Firestone</option>
+            <option value="Continental">Continental</option>
+            <option value="Pirelli">Pirelli</option>
+            <option value="Yokohama">Yokohama</option>
+            <option value="Cooper">Cooper</option>
+            <option value="Hankook">Hankook</option>
+            <option value="Toyo">Toyo</option>
+            <option value="Falken">Falken</option>
+            <option value="Nitto">Nitto</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+        <div class="field" id="customBrandWrap" style="display:none;">
+          <label for="customBrandInput">Marca personalizada</label>
+          <input id="customBrandInput" type="text" placeholder="Ej. Kumho" />
         </div>
         <div class="field">
-          <label for="sizeInput">Medida</label>
-          <input id="sizeInput" type="text" placeholder="205/55R16" required />
+          <label for="sizeInput">Medida (números y /)</label>
+          <input
+            id="sizeInput"
+            type="text"
+            inputmode="decimal"
+            pattern="[0-9/RPr-zA-Z.-]+"
+            placeholder="205/55R16"
+            required
+          />
         </div>
         <div class="field">
           <label for="priceInput">Precio (USD)</label>
-          <input id="priceInput" type="number" step="0.01" min="0" placeholder="95" required />
+          <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="95" required />
         </div>
         <div class="field">
           <label for="qtyInput">Cantidad</label>
-          <input id="qtyInput" type="number" min="0" placeholder="4" required />
+          <input id="qtyInput" type="number" min="0" inputmode="numeric" placeholder="4" required />
         </div>
         <div class="field">
           <label for="condInput">Estado</label>
@@ -365,9 +391,14 @@
 
   <script>
     const ADMIN_PASS = "galaxy2026";
-    // Pon aquí la URL exacta de tu base en Firebase si cambia de región/proyecto
     const DB_BASE = "https://galaxy-tire-shop-default-rtdb.firebaseio.com";
     const TIRES_URL = `${DB_BASE}/tires.json`;
+
+    const KNOWN_BRANDS = [
+      "Goodyear", "Michelin", "BFGoodrich", "Bridgestone", "Firestone",
+      "Continental", "Pirelli", "Yokohama", "Cooper", "Hankook",
+      "Toyo", "Falken", "Nitto"
+    ];
 
     let tires = [];
     let isAdmin = false;
@@ -380,6 +411,15 @@
     const authModal = document.getElementById("authModal");
     const pwdInput = document.getElementById("pwdInput");
     const eyeIcon = document.getElementById("eyeIcon");
+    const brandSelect = document.getElementById("brandSelect");
+    const customBrandWrap = document.getElementById("customBrandWrap");
+    const customBrandInput = document.getElementById("customBrandInput");
+
+    brandSelect.addEventListener("change", () => {
+      const isOther = brandSelect.value === "Otra";
+      customBrandWrap.style.display = isOther ? "flex" : "none";
+      if (isOther) customBrandInput.focus();
+    });
 
     function setBanner(msg, type = "") {
       syncBanner.textContent = msg;
@@ -392,70 +432,108 @@
       canvas.height = 480;
       const ctx = canvas.getContext("2d");
 
-      const bg = ctx.createLinearGradient(0, 0, 0, 480);
-      bg.addColorStop(0, "#1b212a");
-      bg.addColorStop(1, "#0c0f14");
+      // Fondo de taller con iluminación lateral
+      const bg = ctx.createRadialGradient(460, 120, 40, 320, 240, 520);
+      bg.addColorStop(0, "#2f3846");
+      bg.addColorStop(0.55, "#151920");
+      bg.addColorStop(1, "#090b0e");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 640, 480);
 
-      const cx = 320, cy = 240, rOuter = 174, rRim = 84;
+      const cx = 320, cy = 242, rOuter = 178, rRim = 88;
 
-      // Sombra
+      // Sombra de contacto fuerte para dar volumen
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy + 10, rOuter + 6, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.ellipse(cx, cy + 16, rOuter + 14, rOuter + 4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      ctx.filter = "blur(10px)";
       ctx.fill();
+      ctx.restore();
 
-      // Tacos del dibujo
-      for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
+      // Tacos 3D en el perímetro
+      for (let i = 0; i < 52; i++) {
+        const a = (i / 52) * Math.PI * 2;
+        const lit = Math.cos(a - 0.7) * 0.5 + 0.5;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(a);
-        ctx.fillStyle = i % 2 === 0 ? "#2c313a" : "#15181d";
-        ctx.fillRect(-8, -rOuter - 8, 16, 16);
+        ctx.fillStyle = `rgb(${Math.round(22 + lit * 44)}, ${Math.round(25 + lit * 48)}, ${Math.round(31 + lit * 56)})`;
+        ctx.beginPath();
+        ctx.roundRect(-8, -rOuter - 10, 16, 20, 3);
+        ctx.fill();
         ctx.restore();
       }
 
-      // Costado
-      const rubber = ctx.createRadialGradient(cx - 32, cy - 32, 55, cx, cy, rOuter);
-      rubber.addColorStop(0, "#3b424c");
-      rubber.addColorStop(0.65, "#1a1e24");
-      rubber.addColorStop(1, "#0e1014");
+      // Cuerpo de hule con volumen esférico
+      const rubber = ctx.createRadialGradient(cx - 58, cy - 62, 42, cx + 15, cy + 20, rOuter + 18);
+      rubber.addColorStop(0, "#505864");
+      rubber.addColorStop(0.38, "#262b33");
+      rubber.addColorStop(0.78, "#14171c");
+      rubber.addColorStop(1, "#090b0d");
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
       ctx.fillStyle = rubber;
       ctx.fill();
 
-      // Marca arriba (GOODYEAR) con buen espacio
-      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 43, -Math.PI / 2, false, "#d0d7df", 20);
+      // Bisel exterior y de hombro (profundidad)
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOuter - 10, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
 
-      // Medida abajo (orientada al derecho, arco abierto)
-      drawArcWord(ctx, (size || "205/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#b3bdc8", 18);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rRim + 12, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0,0,0,0.65)";
+      ctx.lineWidth = 10;
+      ctx.stroke();
 
-      // Rin
-      const rim = ctx.createRadialGradient(cx - 14, cy - 14, 8, cx, cy, rRim);
-      rim.addColorStop(0, "#d7dee6");
-      rim.addColorStop(0.65, "#606974");
-      rim.addColorStop(1, "#252a30");
+      // Texto curvo superior en relieve gris metálico
+      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 43, -Math.PI / 2, false, "#dce2e8", 20);
+
+      // Medida inferior al derecho
+      drawArcWord(ctx, (size || "205/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#bcc6d0", 18);
+
+      // Rin con bisel metálico y reflejo
+      const rim = ctx.createRadialGradient(cx - 28, cy - 30, 8, cx, cy, rRim);
+      rim.addColorStop(0, "#eef3f8");
+      rim.addColorStop(0.45, "#8b95a2");
+      rim.addColorStop(0.82, "#3a414b");
+      rim.addColorStop(1, "#181c21");
       ctx.beginPath();
       ctx.arc(cx, cy, rRim, 0, Math.PI * 2);
       ctx.fillStyle = rim;
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
-      ctx.fillStyle = "#161a20";
+      ctx.arc(cx, cy, rRim - 2, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Centro hundido
+      ctx.beginPath();
+      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.fillStyle = "#12151a";
       ctx.fill();
 
+      // 5 birlos con sombra
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        const bx = cx + Math.cos(a) * 56;
+        const by = cy + Math.sin(a) * 56;
         ctx.beginPath();
-        ctx.arc(cx + Math.cos(a) * 53, cy + Math.sin(a) * 53, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#1b1f26";
+        ctx.arc(bx + 1.5, by + 2, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(bx, by, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#2b3038";
         ctx.fill();
       }
 
+      // Badge de estado en esquina
       const badge = (cond || "NUEVA").toUpperCase();
       ctx.fillStyle = "rgba(19, 25, 33, 0.9)";
       ctx.fillRect(14, 14, 88, 28);
@@ -473,35 +551,30 @@
       if (!chars.length) return;
       ctx.save();
       ctx.font = `700 ${fontSize}px Arial, sans-serif`;
-      ctx.fillStyle = color;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       const totalAngle = Math.min(chars.length * 0.115, Math.PI * 0.72);
       const step = chars.length > 1 ? totalAngle / (chars.length - 1) : 0;
 
+      const drawGlyph = (ch, a, rot) => {
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+        ctx.rotate(rot);
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillText(ch, 0, 2);
+        ctx.fillStyle = color;
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      };
+
       if (!isBottom) {
         const start = centerAngle - totalAngle / 2;
-        chars.forEach((ch, i) => {
-          const a = start + i * step;
-          ctx.save();
-          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-          ctx.rotate(a + Math.PI / 2);
-          ctx.fillText(ch, 0, 0);
-          ctx.restore();
-        });
+        chars.forEach((ch, i) => drawGlyph(ch, start + i * step, start + i * step + Math.PI / 2));
       } else {
-        // En la parte inferior invertimos el orden de letras para leer de izq a der al derecho
         const reversed = [...chars].reverse();
         const start = centerAngle + totalAngle / 2;
-        reversed.forEach((ch, i) => {
-          const a = start - i * step;
-          ctx.save();
-          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-          ctx.rotate(a - Math.PI / 2);
-          ctx.fillText(ch, 0, 0);
-          ctx.restore();
-        });
+        reversed.forEach((ch, i) => drawGlyph(ch, start - i * step, start - i * step - Math.PI / 2));
       }
       ctx.restore();
     }
@@ -539,9 +612,6 @@
         const onUpdate = () => fetchTires();
         stream.addEventListener("put", onUpdate);
         stream.addEventListener("patch", onUpdate);
-        stream.onerror = () => {
-          // Si las reglas bloquean SSE, fetchTires ya mostró el estado exacto
-        };
       } catch {}
     }
 
@@ -603,7 +673,16 @@
       const item = tires.find(t => String(t.id) === String(id));
       if (!item) return;
       document.getElementById("editId").value = item.id;
-      document.getElementById("brandInput").value = item.brand || "Goodyear";
+      const brand = item.brand || "Goodyear";
+      if (KNOWN_BRANDS.includes(brand)) {
+        brandSelect.value = brand;
+        customBrandWrap.style.display = "none";
+        customBrandInput.value = "";
+      } else {
+        brandSelect.value = "Otra";
+        customBrandWrap.style.display = "flex";
+        customBrandInput.value = brand;
+      }
       document.getElementById("sizeInput").value = item.size || "";
       document.getElementById("priceInput").value = item.price ?? 0;
       document.getElementById("qtyInput").value = item.qty ?? 0;
@@ -628,9 +707,13 @@
       e.preventDefault();
       const editId = document.getElementById("editId").value;
       const id = editId || String(Date.now());
+      const chosenBrand = brandSelect.value === "Otra"
+        ? (customBrandInput.value.trim() || "Goodyear")
+        : brandSelect.value;
+
       const entry = {
         id,
-        brand: document.getElementById("brandInput").value.trim() || "Goodyear",
+        brand: chosenBrand,
         size: document.getElementById("sizeInput").value.trim(),
         price: Number(document.getElementById("priceInput").value) || 0,
         qty: Number(document.getElementById("qtyInput").value) || 0,
@@ -656,7 +739,8 @@
     function resetForm() {
       document.getElementById("editId").value = "";
       document.getElementById("tireForm").reset();
-      document.getElementById("brandInput").value = "Goodyear";
+      brandSelect.value = "Goodyear";
+      customBrandWrap.style.display = "none";
       document.getElementById("saveTireBtn").textContent = "Guardar llanta";
       document.getElementById("cancelEditBtn").style.display = "none";
     }
