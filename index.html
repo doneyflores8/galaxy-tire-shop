@@ -2,867 +2,664 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galaxy Tire Shop — Catálogo de Llantas en Stock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galaxy Tire Shop — Catálogo e Inventario</title>
   <style>
     :root {
-      --amz-dark: #131921;
-      --amz-nav: #232f3e;
-      --amz-orange: #febd69;
-      --amz-yellow: #ffd814;
-      --amz-yellow-hover: #f7ca00;
-      --amz-blue: #007185;
-      --amz-price: #0f1111;
-      --bg: #eaeded;
-      --card: #ffffff;
-      --border: #d5d9d9;
-      --success: #067d62;
-      --danger: #b12704;
+      --amz-navy: #131921;
+      --amz-navy-light: #232f3e;
+      --amz-yellow: #febd69;
+      --amz-yellow-hover: #f3a847;
+      --amz-bg: #eaeded;
+      --amz-card: #ffffff;
+      --amz-text: #0f1111;
+      --amz-muted: #565959;
+      --amz-border: #d5d9d9;
+      --amz-link: #007185;
+      --amz-ok: #067d62;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      background: var(--bg);
-      color: #0f1111;
-      overflow-x: hidden;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--amz-bg);
+      color: var(--amz-text);
     }
 
-    /* HEADER AMAZON */
-    header {
-      background: var(--amz-dark);
+    /* Header */
+    .topbar {
+      background: var(--amz-navy);
       color: #fff;
       padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 100;
-      width: 100%;
+      z-index: 40;
     }
     .brand {
       display: flex;
-      flex-direction: column;
-      line-height: 1.05;
-      cursor: pointer;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
     }
-    .brand strong { font-size: 1.2rem; color: #fff; letter-spacing: -0.3px; }
-    .brand span { font-size: 0.72rem; color: var(--amz-orange); }
-
-    .location-pill {
+    .brand span { color: var(--amz-yellow); }
+    .search-wrap {
+      flex: 1 1 260px;
       display: flex;
-      flex-direction: column;
-      font-size: 0.72rem;
-      color: #ccc;
-      cursor: pointer;
-      text-decoration: none;
+      max-width: 640px;
     }
-    .location-pill strong { color: #fff; font-size: 0.8rem; }
-
-    .search-box {
-      flex: 1;
-      min-width: 200px;
-      display: flex;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .search-box input {
-      flex: 1;
+    .search-wrap input {
+      width: 100%;
       border: none;
-      padding: 10px 12px;
+      padding: 9px 12px;
+      border-radius: 6px 0 0 6px;
       font-size: 0.95rem;
       outline: none;
     }
-    .search-box button {
-      background: var(--amz-orange);
+    .search-wrap button {
       border: none;
-      padding: 0 16px;
+      background: var(--amz-yellow);
+      color: var(--amz-text);
+      font-weight: 700;
+      padding: 0 14px;
+      border-radius: 0 6px 6px 0;
       cursor: pointer;
-      font-size: 1rem;
-      font-weight: bold;
     }
+    .search-wrap button:hover { background: var(--amz-yellow-hover); }
 
-    .admin-toggle {
-      background: transparent;
-      border: 1px solid #485769;
-      color: #fff;
-      border-radius: 6px;
-      padding: 8px 12px;
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--amz-border);
+      background: #fff;
+      color: var(--amz-text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
-      display: flex;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.2s;
     }
-    .admin-toggle:hover { background: #232f3e; border-color: var(--amz-orange); }
-    .admin-toggle.active { background: #067d62; border-color: #067d62; }
-
-    /* SUB NAV */
-    .sub-nav {
-      background: var(--amz-nav);
+    .btn-primary {
+      background: var(--amz-yellow);
+      border-color: var(--amz-yellow-hover);
+    }
+    .btn-primary:hover { background: var(--amz-yellow-hover); }
+    .btn-dark {
+      background: var(--amz-navy-light);
       color: #fff;
+      border-color: #3a4553;
+    }
+
+    /* Subbar */
+    .subbar {
+      background: var(--amz-navy-light);
+      color: #e7e9ec;
       padding: 8px 14px;
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
       font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
       align-items: center;
-      width: 100%;
     }
-    .sub-nav button, .sub-nav a {
-      background: none;
-      border: 1px solid transparent;
-      color: #fff;
-      padding: 5px 9px;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      text-decoration: none;
-      font-size: 0.84rem;
-    }
-    .sub-nav button:hover, .sub-nav a:hover, .sub-nav button.active {
-      border-color: #fff;
-    }
+    .subbar a { color: var(--amz-yellow); text-decoration: none; font-weight: 600; }
 
-    /* ADMIN BAR */
-    .admin-bar {
+    /* Container */
+    .container { max-width: 1220px; margin: 16px auto; padding: 0 14px 48px; }
+
+    /* Admin Panel */
+    .admin-panel {
       display: none;
-      background: #fff8e1;
-      border-bottom: 2px solid #f0c14b;
-      padding: 10px 16px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      width: 100%;
+      background: var(--amz-card);
+      border: 1px solid var(--amz-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
     }
-    .admin-bar.show { display: flex; }
-    .btn {
-      border: none;
-      border-radius: 20px;
-      padding: 8px 16px;
-      font-size: 0.88rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-yellow { background: var(--amz-yellow); border: 1px solid #fcd200; color: #0f1111; }
-    .btn-yellow:hover { background: var(--amz-yellow-hover); }
-    .btn-dark { background: var(--amz-dark); color: #fff; }
-    .btn-blue { background: var(--amz-blue); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: #0f1111; }
-
-    /* LAYOUT FULL SCREEN */
-    .container {
-      width: 100%;
-      margin: 0;
-      padding: 14px;
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 820px) {
-      .container { grid-template-columns: 1fr; }
-    }
-
-    aside {
-      background: var(--card);
-      border-radius: 8px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      height: fit-content;
-    }
-    aside h3 { font-size: 0.95rem; margin: 12px 0 6px; color: #0f1111; }
-    aside h3:first-child { margin-top: 0; }
-    .filter-group select, .filter-group input[type="number"] {
-      width: 100%;
-      padding: 7px 8px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 0.85rem;
-      margin-bottom: 6px;
-    }
-
-    .results-info {
+    .admin-panel.active { display: block; }
+    .admin-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--amz-border);
+      margin-bottom: 14px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f7f8f8;
+      border: 1px solid var(--amz-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--amz-muted); }
+    .stat-box .val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--amz-muted); }
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 1px solid #888c8c;
+      border-radius: 7px;
+      font-size: 0.92rem;
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
     }
 
+    /* Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 14px;
     }
-
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: box-shadow 0.2s;
-    }
-    .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-
-    .tire-art {
-      background: #f7f8f8;
-      border-radius: 6px;
+      background: var(--amz-card);
+      border: 1px solid var(--amz-border);
+      border-radius: 10px;
       padding: 12px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tire-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #14171c;
+      display: flex;
       align-items: center;
-      margin-bottom: 10px;
-      position: relative;
+      justify-content: center;
     }
-    .badge-cond {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      padding: 3px 7px;
-      border-radius: 4px;
-      color: #fff;
+    .tire-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    .badge-nueva { background: var(--success); }
-    .badge-usada { background: #c45500; }
-
-    .badge-loc {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: var(--amz-dark);
-      color: var(--amz-orange);
-    }
-
-    .card-title { font-size: 0.96rem; font-weight: bold; margin-bottom: 4px; color: #0f1111; }
-    .card-size { font-size: 0.85rem; color: var(--amz-blue); font-weight: bold; margin-bottom: 6px; }
-    .stars { color: #ffa41c; font-size: 0.85rem; margin-bottom: 6px; }
-    .stars span { color: #565959; font-size: 0.76rem; }
-
-    .price { font-size: 1.45rem; font-weight: bold; color: var(--amz-price); margin: 6px 0; }
-    .price sup { font-size: 0.78rem; font-weight: normal; }
-    .meta { font-size: 0.78rem; color: #565959; margin-bottom: 8px; line-height: 1.4; }
-    .stock-ok { color: var(--success); font-weight: bold; }
-    .stock-low { color: var(--danger); font-weight: bold; }
-
-    .admin-actions {
-      display: none;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+    .title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .meta { font-size: 0.84rem; color: var(--amz-muted); }
+    .price { font-size: 1.25rem; font-weight: 800; }
+    .stock { font-size: 0.82rem; font-weight: 700; color: var(--amz-ok); }
+    .stock.low { color: #b12704; }
+    .card-actions {
+      margin-top: auto;
+      display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
-    body.admin-mode .admin-actions { display: flex; }
-    .admin-actions button {
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 0.78rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #f0f2f2;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .admin-actions button.del { color: var(--danger); border-color: #f3c4b8; background: #fff5f3; }
+    .card-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.82rem; }
 
-    .empty-state {
-      grid-column: 1 / -1;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 40px 20px;
-      text-align: center;
-      color: #565959;
-    }
-
-    /* MODALES */
+    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 300;
+      background: rgba(0,0,0,0.58);
+      z-index: 80;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
-      border-radius: 10px;
-      max-width: 460px;
       width: 100%;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      max-width: 390px;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
     }
-    .modal h2 { font-size: 1.15rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .close-x { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: #555; }
-
-    .form-row { margin-bottom: 10px; }
-    .form-row label { display: block; font-size: 0.82rem; font-weight: bold; margin-bottom: 4px; }
-    .form-row input, .form-row select, .form-row textarea {
+    .modal h3 { margin: 0 0 6px; }
+    .modal p { margin: 0 0 12px; font-size: 0.88rem; color: var(--amz-muted); }
+    .pwd-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pwd-box input {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #a6a6a6;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .contact-card {
-      background: #f7f8f8;
-      border: 1px solid var(--border);
+      padding: 10px 44px 10px 12px;
+      border: 1px solid #888c8c;
       border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      font-size: 1rem;
     }
-    .contact-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      padding: 12px;
-      border-radius: 24px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--amz-navy-light);
     }
-
-    footer {
-      text-align: center;
-      font-size: 0.8rem;
-      color: #565959;
-      padding: 20px 12px;
-    }
+    .error-msg { color: #b12704; font-size: 0.83rem; min-height: 18px; margin-top: 6px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
-
-  <!-- HEADER -->
-  <header>
-    <div class="brand" onclick="resetFilters()">
-      <strong>Galaxy Tire Shop</strong>
-      <span>New Caney, TX • En Stock</span>
+  <header class="topbar">
+    <div class="brand">Galaxy <span>Tire Shop</span></div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Buscar medida, marca (ej. Goodyear, 205/55R16)..." />
+      <button id="searchBtn" type="button">Buscar</button>
     </div>
-
-    <a class="location-pill" href="https://www.google.com/maps/search/?api=1&query=19172+Galaxy+Blvd,+New+Caney,+TX+77357" target="_blank" rel="noopener">
-      <span>📍 Ubicación</span>
-      <strong>19172 Galaxy Blvd</strong>
-    </a>
-
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Buscar marca, medida (ej. 265/70R17) o letra..." oninput="renderTires()" />
-      <button onclick="renderTires()">🔍</button>
+    <div class="nav-actions">
+      <button id="adminToggleBtn" class="btn btn-dark" type="button">Panel Admin</button>
     </div>
-
-    <button class="admin-toggle" id="adminToggleBtn" onclick="onPencilClick()">
-      ✏️ <span id="adminToggleText">Editar</span>
-    </button>
   </header>
 
-  <!-- SUB-NAV -->
-  <div class="sub-nav">
-    <button class="active" onclick="quickFilter('all', this)">Todo el inventario</button>
-    <button onclick="quickFilter('Nueva', this)">Llantas Nuevas</button>
-    <button onclick="quickFilter('Usada', this)">Llantas Usadas</button>
-    <button onclick="quickFilter('r15-17', this)">Rines 15"–17"</button>
-    <button onclick="quickFilter('r18-22', this)">Rines 18"–22"</button>
-    <a href="tel:+18329890115" target="_top">📞 (832) 989-0115</a>
-    <a href="https://www.google.com/maps/search/?api=1&query=19172+Galaxy+Blvd,+New+Caney,+TX+77357" target="_blank" rel="noopener">🗺️ Google Maps</a>
-  </div>
-
-  <!-- BARRA DE ADMINISTRADOR -->
-  <div class="admin-bar" id="adminBar">
+  <div class="subbar">
+    <div>19172 Galaxy Blvd, New Caney, TX 77357 · Tel: (832) 989-0115</div>
     <div>
-      <strong>🔓 Modo Edición Activo</strong> — Los cambios se guardan al instante en Firebase.
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-yellow" onclick="openTireModal()">+ Agregar llanta</button>
-      <button class="btn btn-outline" onclick="seedExamples()">Cargar 3 de ejemplo</button>
-      <button class="btn btn-dark" onclick="lockAdmin()">Cerrar edición</button>
+      <a href="tel:+18329890115">Llamar</a> ·
+      <a target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Maps</a>
     </div>
   </div>
 
-  <!-- CONTENIDO -->
-  <div class="container">
-    <aside>
-      <h3>Condición</h3>
-      <div class="filter-group">
-        <select id="filterCondition" onchange="renderTires()">
-          <option value="all">Todas</option>
-          <option value="Nueva">Nueva</option>
-          <option value="Usada">Usada</option>
-        </select>
+  <main class="container">
+    <section id="adminPanel" class="admin-panel" aria-label="Panel de administración">
+      <div class="admin-header">
+        <div>
+          <h2 style="margin:0;font-size:1.15rem;">Administración de Inventario</h2>
+          <div style="font-size:0.83rem;color:var(--amz-muted);">Agrega, edita o genera foto realista Goodyear por medida.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="resetDemoBtn" class="btn" type="button">Restaurar ejemplos</button>
+          <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
+        </div>
       </div>
 
-      <h3>Marca</h3>
-      <div class="filter-group">
-        <select id="filterBrand" onchange="renderTires()">
-          <option value="all">Todas las marcas</option>
-        </select>
+      <div class="stats-row">
+        <div class="stat-box"><div class="lbl">Modelos</div><div id="statModels" class="val">0</div></div>
+        <div class="stat-box"><div class="lbl">Unidades totales</div><div id="statUnits" class="val">0</div></div>
+        <div class="stat-box"><div class="lbl">Valor estimado</div><div id="statValue" class="val">$0</div></div>
       </div>
 
-      <h3>Precio máximo ($)</h3>
-      <div class="filter-group">
-        <input type="number" id="filterMaxPrice" placeholder="Ej. 150" oninput="renderTires()" />
-      </div>
-
-      <button class="btn btn-outline" style="width:100%; margin-top:6px;" onclick="resetFilters()">Limpiar filtros</button>
-    </aside>
-
-    <main>
-      <div class="results-info">
-        <span id="resultsCount">Conectando con Firebase...</span>
-        <span id="syncStatus" style="color:var(--success); font-weight:bold;">● En vivo</span>
-      </div>
-      <div class="grid" id="tireGrid"></div>
-    </main>
-  </div>
-
-  <footer>
-    Galaxy Tire Shop • 19172 Galaxy Blvd, New Caney, TX 77357 • Tel: (832) 989-0115
-  </footer>
-
-  <!-- MODAL CONTRASEÑA -->
-  <div class="modal-backdrop" id="passwordModal">
-    <div class="modal" style="max-width:360px;">
-      <h2><span>🔒 Contraseña de Admin</span> <button class="close-x" onclick="closeModal('passwordModal')">&times;</button></h2>
-      <p style="font-size:0.85rem; color:#555; margin-bottom:10px;">Ingresa la clave para agregar, editar o eliminar llantas.</p>
-      <div class="form-row">
-        <input type="password" id="adminPassInput" placeholder="Contraseña..." onkeydown="if(event.key==='Enter') verifyPassword()" />
-      </div>
-      <p id="passError" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px; display:none;">Contraseña incorrecta.</p>
-      <button class="btn btn-yellow" style="width:100%;" onclick="verifyPassword()">Desbloquear lápiz</button>
-    </div>
-  </div>
-
-  <!-- MODAL CONTACTO CLIENTE -->
-  <div class="modal-backdrop" id="contactModal">
-    <div class="modal">
-      <h2><span>Preguntar / Comprar</span> <button class="close-x" onclick="closeModal('contactModal')">&times;</button></h2>
-      <div class="contact-card" id="contactSummary"></div>
-      <a class="contact-btn btn-yellow" href="tel:+18329890115" target="_top">📞 Llamar al (832) 989-0115</a>
-      <a class="contact-btn btn-blue" href="https://www.google.com/maps/search/?api=1&query=19172+Galaxy+Blvd,+New+Caney,+TX+77357" target="_blank" rel="noopener">🗺️ Cómo llegar en Google Maps</a>
-      <button class="btn btn-outline" style="width:100%;" onclick="closeModal('contactModal')">Cerrar</button>
-    </div>
-  </div>
-
-  <!-- MODAL AGREGAR / EDITAR LLANTA -->
-  <div class="modal-backdrop" id="tireModal">
-    <div class="modal">
-      <h2><span id="tireModalTitle">Agregar llanta</span> <button class="close-x" onclick="closeModal('tireModal')">&times;</button></h2>
-      <form id="tireForm" onsubmit="saveTire(event)">
+      <form id="tireForm" class="form-grid">
         <input type="hidden" id="editId" />
-
-        <div class="form-row">
-          <label>Marca</label>
-          <select id="tBrand" onchange="toggleOtherBrand()" required>
-            <option value="Michelin">Michelin</option>
-            <option value="Goodyear">Goodyear</option>
-            <option value="BFGoodrich">BFGoodrich</option>
-            <option value="Bridgestone">Bridgestone</option>
-            <option value="Pirelli">Pirelli</option>
-            <option value="Continental">Continental</option>
-            <option value="Yokohama">Yokohama</option>
-            <option value="Hankook">Hankook</option>
-            <option value="Firestone">Firestone</option>
-            <option value="Toyo">Toyo</option>
-            <option value="Falken">Falken</option>
-            <option value="Cooper">Cooper</option>
-            <option value="Nexen">Nexen</option>
-            <option value="Otra">Otra (escribir)</option>
+        <div class="field">
+          <label for="brandInput">Marca</label>
+          <input id="brandInput" type="text" value="Goodyear" required />
+        </div>
+        <div class="field">
+          <label for="modelInput">Modelo</label>
+          <input id="modelInput" type="text" placeholder="Eagle Sport All-Season" required />
+        </div>
+        <div class="field">
+          <label for="sizeInput">Medida</label>
+          <input id="sizeInput" type="text" placeholder="205/55R16" required />
+        </div>
+        <div class="field">
+          <label for="priceInput">Precio (USD)</label>
+          <input id="priceInput" type="number" step="0.01" min="0" placeholder="95" required />
+        </div>
+        <div class="field">
+          <label for="qtyInput">Cantidad</label>
+          <input id="qtyInput" type="number" min="0" placeholder="4" required />
+        </div>
+        <div class="field">
+          <label for="condInput">Estado</label>
+          <select id="condInput">
+            <option value="Nueva">Nueva</option>
+            <option value="Usada">Usada</option>
           </select>
         </div>
-
-        <div class="form-row" id="otherBrandRow" style="display:none;">
-          <label>Nombre de la otra marca</label>
-          <input type="text" id="tBrandOther" placeholder="Ej. Ironman, Kelly, etc." />
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="photoInput">Foto real (opcional — si lo dejas vacío se genera llanta Goodyear realista)</label>
+          <input id="photoInput" type="url" placeholder="https://..." />
         </div>
-
-        <div class="two-col">
-          <div class="form-row">
-            <label>Modelo / Línea</label>
-            <input type="text" id="tModel" placeholder="Ej. Defender LTX" />
-          </div>
-          <div class="form-row">
-            <label>Medida</label>
-            <input type="text" id="tSize" placeholder="265/70R17" required />
-          </div>
+        <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" id="saveTireBtn">Guardar llanta</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none;">Cancelar edición</button>
         </div>
+      </form>
+    </section>
 
-        <div class="two-col">
-          <div class="form-row">
-            <label>Condición</label>
-            <select id="tCondition" onchange="toggleTread()">
-              <option value="Nueva">Nueva</option>
-              <option value="Usada">Usada</option>
-            </select>
-          </div>
-          <div class="form-row" id="treadRow" style="display:none;">
-            <label>% de vida / dibujo</label>
-            <input type="number" id="tTread" min="10" max="100" value="80" />
-          </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <!-- Modal Contraseña con Ojito -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <h3 id="authTitle">Acceso Administrador</h3>
+      <p>Ingresa la contraseña para abrir el panel de inventario.</p>
+      <form id="authForm">
+        <div class="pwd-box">
+          <input id="pwdInput" type="password" autocomplete="current-password" placeholder="Contraseña" required />
+          <button id="toggleEyeBtn" class="eye-btn" type="button" aria-label="Mostrar u ocultar contraseña" title="Mostrar / ocultar">
+            <svg id="eyeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
         </div>
-
-        <div class="two-col">
-          <div class="form-row">
-            <label>Precio ($ USD)</label>
-            <input type="number" id="tPrice" step="0.01" min="0" placeholder="65" required />
-          </div>
-          <div class="form-row">
-            <label>Cantidad en stock</label>
-            <input type="number" id="tQty" min="1" value="1" required />
-          </div>
+        <div id="authError" class="error-msg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancelAuthBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Entrar</button>
         </div>
-
-        <div class="form-row">
-          <label>Letra / Ubicación en el taller</label>
-          <input type="text" id="tLocation" placeholder="Ej. Letra A, Rack 2, Sección C" required />
-        </div>
-
-        <div class="form-row">
-          <label>Notas (opcional)</label>
-          <textarea id="tNotes" rows="2" placeholder="Ej. Incluye válvula nueva, pareja disponible..."></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-yellow" style="width:100%;">Guardar en Firebase</button>
       </form>
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <script>
+    const ADMIN_PASS = "galaxy2026";
+    const STORAGE_KEY = "galaxy_tire_inventory_v1";
 
-    // 🔐 CAMBIA TU CONTRASEÑA AQUÍ:
-    const ADMIN_PASSWORD = "galaxy2026";
+    const DEFAULT_TIRES = [
+      { id: "1", brand: "Goodyear", model: "Assurance WeatherReady", size: "205/55R16", price: 118, qty: 8, cond: "Nueva", photo: "" },
+      { id: "2", brand: "Goodyear", model: "Wrangler Territory HT", size: "265/70R17", price: 165, qty: 4, cond: "Nueva", photo: "" },
+      { id: "3", brand: "Goodyear", model: "Eagle RS-A", size: "225/60R16", price: 65, qty: 2, cond: "Usada", photo: "" }
+    ];
 
-    // Tu configuración de Firebase Realtime Database
-    const firebaseConfig = {
-      apiKey: "AIzaSyArC1UfqPH1UKbrVRyaNU0_fwktY0araIg",
-      authDomain: "galaxy-tire-shop.firebaseapp.com",
-      databaseURL: "https://galaxy-tire-shop-default-rtdb.firebaseio.com",
-      projectId: "galaxy-tire-shop",
-      storageBucket: "galaxy-tire-shop.firebasestorage.app",
-      messagingSenderId: "786007974799",
-      appId: "1:786007974799:web:dc725312fd12e75494a1fa",
-      measurementId: "G-C3W8X2BEQT"
-    };
+    function generateGoodyearTireDataUrl(brand, size, cond) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 480;
+      const ctx = canvas.getContext("2d");
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const llantasRef = ref(db, "llantas");
+      // Fondo limpio de taller/estudio
+      const bg = ctx.createLinearGradient(0, 0, 0, 480);
+      bg.addColorStop(0, "#1f2630");
+      bg.addColorStop(1, "#0e1217");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 640, 480);
 
-    let tires = [];
+      const cx = 320, cy = 240, rOuter = 185, rInner = 102;
+
+      // Sombra
+      ctx.beginPath();
+      ctx.arc(cx, cy + 12, rOuter + 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fill();
+
+      // Banda exterior con tacos sutiles
+      const teeth = 44;
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a);
+        ctx.fillStyle = i % 2 === 0 ? "#24272c" : "#181a1f";
+        ctx.fillRect(-10, -rOuter - 6, 20, 18);
+        ctx.restore();
+      }
+
+      // Costado de hule real
+      const rubber = ctx.createRadialGradient(cx - 40, cy - 40, 50, cx, cy, rOuter);
+      rubber.addColorStop(0, "#383d45");
+      rubber.addColorStop(0.55, "#1d2026");
+      rubber.addColorStop(1, "#111317");
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+      ctx.fillStyle = rubber;
+      ctx.fill();
+
+      // Anillo de relieve gris en el sidewall
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOuter - 26, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(185, 194, 206, 0.25)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Texto curvo superior: GOODYEAR en gris metálico
+      const upperLabel = (brand || "GOODYEAR").toUpperCase();
+      drawCurvedText(ctx, upperLabel, cx, cy, rOuter - 46, -Math.PI / 2, "700 26px Arial, sans-serif", "#c7ced6");
+
+      // Texto curvo inferior: medida en gris claro
+      const sizeLabel = `${(size || "205/55R16").toUpperCase()}  •  ${(cond || "NUEVA").toUpperCase()}`;
+      drawCurvedText(ctx, sizeLabel, cx, cy, rOuter - 44, Math.PI / 2, "600 18px Arial, sans-serif", "#a8b2bd");
+
+      // Rin metálico interior
+      const rim = ctx.createRadialGradient(cx - 20, cy - 20, 12, cx, cy, rInner);
+      rim.addColorStop(0, "#cfd6de");
+      rim.addColorStop(0.65, "#67707a");
+      rim.addColorStop(1, "#2b3036");
+      ctx.beginPath();
+      ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+      ctx.fillStyle = rim;
+      ctx.fill();
+
+      // Centro
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = "#1a1e24";
+      ctx.fill();
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function drawCurvedText(ctx, text, cx, cy, radius, centerAngle, font, color) {
+      ctx.save();
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const spacing = 0.068;
+      const startAngle = centerAngle - ((text.length - 1) * spacing) / 2;
+      for (let i = 0; i < text.length; i++) {
+        const angle = startAngle + i * spacing;
+        ctx.save();
+        ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+        ctx.rotate(angle + Math.PI / 2);
+        ctx.fillText(text[i], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function loadTires() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_TIRES));
+          return [...DEFAULT_TIRES];
+        }
+        return JSON.parse(raw);
+      } catch {
+        return [...DEFAULT_TIRES];
+      }
+    }
+
+    function saveTires(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let tires = loadTires();
     let isAdmin = false;
-    let activeQuickFilter = "all";
 
-    onValue(llantasRef, (snapshot) => {
-      const data = snapshot.val() || {};
-      tires = Object.entries(data).map(([id, val]) => ({ id, ...val }));
-      populateBrandFilter();
-      renderTires();
-      document.getElementById("syncStatus").textContent = "● En vivo";
-      document.getElementById("syncStatus").style.color = "var(--success)";
-    }, (error) => {
-      console.error(error);
-      document.getElementById("resultsCount").textContent = "Error al conectar con Firebase (revisa las reglas).";
-      document.getElementById("syncStatus").textContent = "● Desconectado";
-      document.getElementById("syncStatus").style.color = "var(--danger)";
-    });
+    const gridEl = document.getElementById("grid");
+    const searchEl = document.getElementById("searchInput");
+    const adminPanel = document.getElementById("adminPanel");
+    const authModal = document.getElementById("authModal");
+    const pwdInput = document.getElementById("pwdInput");
+    const eyeIcon = document.getElementById("eyeIcon");
 
-    function tireSVG() {
-      return `
-        <svg width="110" height="110" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="44" fill="#1e242b" stroke="#0b0e11" stroke-width="4"/>
-          <circle cx="50" cy="50" r="36" fill="none" stroke="#3a434d" stroke-width="3" stroke-dasharray="6 4"/>
-          <circle cx="50" cy="50" r="26" fill="#d0d5db" stroke="#6c757d" stroke-width="2"/>
-          <circle cx="50" cy="50" r="8" fill="#495057"/>
-          <line x1="50" y1="26" x2="50" y2="74" stroke="#6c757d" stroke-width="4"/>
-          <line x1="26" y1="50" x2="74" y2="50" stroke="#6c757d" stroke-width="4"/>
-          <line x1="33" y1="33" x2="67" y2="67" stroke="#6c757d" stroke-width="3"/>
-          <line x1="67" y1="33" x2="33" y2="67" stroke="#6c757d" stroke-width="3"/>
-        </svg>`;
+    function renderStats() {
+      const models = tires.length;
+      const units = tires.reduce((acc, t) => acc + (Number(t.qty) || 0), 0);
+      const value = tires.reduce((acc, t) => acc + (Number(t.price) || 0) * (Number(t.qty) || 0), 0);
+      document.getElementById("statModels").textContent = models;
+      document.getElementById("statUnits").textContent = units;
+      document.getElementById("statValue").textContent = "$" + value.toLocaleString("en-US", { maximumFractionDigits: 0 });
     }
 
-    function getRim(size) {
-      const m = String(size || "").match(/R\s*(\d{2})/i);
-      return m ? parseInt(m[1], 10) : 0;
-    }
+    function renderGrid() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = tires.filter(t =>
+        `${t.brand} ${t.model} ${t.size} ${t.cond}`.toLowerCase().includes(q)
+      );
+      renderStats();
 
-    function formatPrice(val) {
-      const num = Number(val || 0).toFixed(2);
-      const [whole, cents] = num.split(".");
-      return `$${whole}<sup>${cents}</sup>`;
-    }
-
-    function populateBrandFilter() {
-      const sel = document.getElementById("filterBrand");
-      const current = sel.value;
-      const brands = [...new Set(tires.map(t => t.brand).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="all">Todas las marcas</option>` +
-        brands.map(b => `<option value="${b}">${b}</option>`).join("");
-      if (brands.includes(current)) sel.value = current;
-    }
-
-    window.renderTires = function() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cond = document.getElementById("filterCondition").value;
-      const brand = document.getElementById("filterBrand").value;
-      const maxP = parseFloat(document.getElementById("filterMaxPrice").value);
-
-      const filtered = tires.filter(t => {
-        const text = `${t.brand} ${t.model} ${t.size} ${t.location} ${t.notes}`.toLowerCase();
-        if (q && !text.includes(q)) return false;
-        if (cond !== "all" && t.condition !== cond) return false;
-        if (brand !== "all" && t.brand !== brand) return false;
-        if (!isNaN(maxP) && Number(t.price) > maxP) return false;
-
-        const rim = getRim(t.size);
-        if (activeQuickFilter === "Nueva" && t.condition !== "Nueva") return false;
-        if (activeQuickFilter === "Usada" && t.condition !== "Usada") return false;
-        if (activeQuickFilter === "r15-17" && (rim < 15 || rim > 17)) return false;
-        if (activeQuickFilter === "r18-22" && (rim < 18 || rim > 22)) return false;
-        return true;
-      });
-
-      document.getElementById("resultsCount").textContent = `${filtered.length} llanta(s) encontrada(s) de ${tires.length} en inventario`;
-      const grid = document.getElementById("tireGrid");
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            <h3>No hay llantas que coincidan</h3>
-            <p style="margin-top:6px;">${isAdmin ? 'Usa el botón "+ Agregar llanta" o "Cargar 3 de ejemplo" arriba.' : 'Intenta buscar otra medida o marca, o llámanos al (832) 989-0115.'}</p>
-          </div>`;
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No se encontraron llantas con ese filtro.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(t => {
-        const stockClass = Number(t.qty) <= 1 ? "stock-low" : "stock-ok";
-        const condClass = t.condition === "Nueva" ? "badge-nueva" : "badge-usada";
-        const lifeText = t.condition === "Usada" && t.tread ? ` • ${t.tread}% vida` : "";
+      gridEl.innerHTML = filtered.map(t => {
+        const imgSrc = t.photo && t.photo.trim()
+          ? t.photo.trim()
+          : generateGoodyearTireDataUrl(t.brand, t.size, t.cond);
+        const lowStock = Number(t.qty) <= 2;
+
         return `
-          <div class="card">
-            <div>
-              <div class="tire-art">
-                <span class="badge-cond ${condClass}">${t.condition}</span>
-                <span class="badge-loc">Letra: ${t.location || "N/A"}</span>
-                ${tireSVG()}
-              </div>
-              <div class="card-title">${t.brand} ${t.model || ""}</div>
-              <div class="card-size">${t.size}</div>
-              <div class="stars">★★★★★ <span>Disponible en tienda</span></div>
-              <div class="price">${formatPrice(t.price)}</div>
-              <div class="meta">
-                <span class="${stockClass}">En stock: ${t.qty}</span>${lifeText}<br/>
-                Ubicación taller: <strong>${t.location || "Consultar"}</strong>
-                ${t.notes ? `<br/><em>${t.notes}</em>` : ""}
-              </div>
+          <article class="card">
+            <div class="tire-media">
+              <img src="${imgSrc}" alt="${t.brand} ${t.model} ${t.size}" />
             </div>
-            <div>
-              <button class="btn btn-yellow" style="width:100%;" onclick="openContact('${t.id}')">Preguntar / Comprar</button>
-              <div class="admin-actions">
-                <button onclick="openTireModal('${t.id}')">✏️ Editar</button>
-                <button onclick="adjustStock('${t.id}', -1)">-1</button>
-                <button onclick="adjustStock('${t.id}', 1)">+1</button>
-                <button class="del" onclick="deleteTire('${t.id}')">🗑️ Borrar</button>
-              </div>
+            <h3 class="title">${t.brand} ${t.model}</h3>
+            <div class="meta">Medida: <strong>${t.size}</strong> · ${t.cond}</div>
+            <div class="price">$${Number(t.price).toFixed(2)}</div>
+            <div class="stock ${lowStock ? "low" : ""}">
+              ${Number(t.qty) > 0 ? `Disponible: ${t.qty} en stock` : "Agotada"}
             </div>
-          </div>`;
+            <div class="card-actions">
+              <a class="btn btn-primary" href="tel:+18329890115">Cotizar</a>
+              ${isAdmin ? `
+                <button class="btn" type="button" onclick="startEdit('${t.id}')">Editar</button>
+                <button class="btn" type="button" onclick="deleteTire('${t.id}')">Borrar</button>
+              ` : ""}
+            </div>
+          </article>
+        `;
       }).join("");
+    }
+
+    window.startEdit = function(id) {
+      const item = tires.find(t => t.id === id);
+      if (!item) return;
+      document.getElementById("editId").value = item.id;
+      document.getElementById("brandInput").value = item.brand;
+      document.getElementById("modelInput").value = item.model;
+      document.getElementById("sizeInput").value = item.size;
+      document.getElementById("priceInput").value = item.price;
+      document.getElementById("qtyInput").value = item.qty;
+      document.getElementById("condInput").value = item.cond;
+      document.getElementById("photoInput").value = item.photo || "";
+      document.getElementById("saveTireBtn").textContent = "Actualizar llanta";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      adminPanel.scrollIntoView({ behavior: "smooth" });
     };
 
-    window.quickFilter = function(val, btn) {
-      activeQuickFilter = val;
-      document.querySelectorAll(".sub-nav button").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderTires();
+    window.deleteTire = function(id) {
+      tires = tires.filter(t => t.id !== id);
+      saveTires(tires);
+      renderGrid();
     };
 
-    window.resetFilters = function() {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("filterCondition").value = "all";
-      document.getElementById("filterBrand").value = "all";
-      document.getElementById("filterMaxPrice").value = "";
-      activeQuickFilter = "all";
-      document.querySelectorAll(".sub-nav button").forEach((b, i) => b.classList.toggle("active", i === 0));
-      renderTires();
-    };
-
-    window.onPencilClick = function() {
-      if (isAdmin) { lockAdmin(); return; }
-      document.getElementById("adminPassInput").value = "";
-      document.getElementById("passError").style.display = "none";
-      document.getElementById("passwordModal").classList.add("open");
-    };
-
-    window.verifyPassword = function() {
-      const val = document.getElementById("adminPassInput").value;
-      if (val === ADMIN_PASSWORD) {
-        isAdmin = true;
-        document.body.classList.add("admin-mode");
-        document.getElementById("adminBar").classList.add("show");
-        document.getElementById("adminToggleBtn").classList.add("active");
-        document.getElementById("adminToggleText").textContent = "Admin";
-        closeModal("passwordModal");
-        renderTires();
-      } else {
-        document.getElementById("passError").style.display = "block";
-      }
-    };
-
-    window.lockAdmin = function() {
-      isAdmin = false;
-      document.body.classList.remove("admin-mode");
-      document.getElementById("adminBar").classList.remove("show");
-      document.getElementById("adminToggleBtn").classList.remove("active");
-      document.getElementById("adminToggleText").textContent = "Editar";
-      renderTires();
-    };
-
-    window.closeModal = function(id) {
-      document.getElementById(id).classList.remove("open");
-    };
-
-    window.openContact = function(id) {
-      const t = tires.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById("contactSummary").innerHTML = `
-        <strong>${t.brand} ${t.model || ""}</strong><br/>
-        Medida: <strong>${t.size}</strong><br/>
-        Condición: ${t.condition}${t.condition === "Usada" && t.tread ? ` (${t.tread}% vida)` : ""}<br/>
-        Precio: <strong>$${Number(t.price).toFixed(2)}</strong><br/>
-        Ubicación en taller: <strong>Letra ${t.location || "N/A"}</strong><br/>
-        Stock disponible: ${t.qty}
-      `;
-      document.getElementById("contactModal").classList.add("open");
-    };
-
-    window.toggleOtherBrand = function() {
-      const isOther = document.getElementById("tBrand").value === "Otra";
-      document.getElementById("otherBrandRow").style.display = isOther ? "block" : "none";
-    };
-
-    window.toggleTread = function() {
-      const isUsed = document.getElementById("tCondition").value === "Usada";
-      document.getElementById("treadRow").style.display = isUsed ? "block" : "none";
-    };
-
-    window.openTireModal = function(id = "") {
-      document.getElementById("tireForm").reset();
-      document.getElementById("editId").value = id;
-      if (id) {
-        const t = tires.find(x => x.id === id);
-        if (!t) return;
-        document.getElementById("tireModalTitle").textContent = "Editar llanta";
-        const sel = document.getElementById("tBrand");
-        const exists = [...sel.options].some(o => o.value === t.brand);
-        if (exists) {
-          sel.value = t.brand;
-        } else {
-          sel.value = "Otra";
-          document.getElementById("tBrandOther").value = t.brand;
-        }
-        document.getElementById("tModel").value = t.model || "";
-        document.getElementById("tSize").value = t.size || "";
-        document.getElementById("tCondition").value = t.condition || "Nueva";
-        document.getElementById("tTread").value = t.tread || 80;
-        document.getElementById("tPrice").value = t.price || 0;
-        document.getElementById("tQty").value = t.qty || 1;
-        document.getElementById("tLocation").value = t.location || "";
-        document.getElementById("tNotes").value = t.notes || "";
-      } else {
-        document.getElementById("tireModalTitle").textContent = "Agregar llanta";
-      }
-      toggleOtherBrand();
-      toggleTread();
-      document.getElementById("tireModal").classList.add("open");
-    };
-
-    window.saveTire = async function(e) {
+    document.getElementById("tireForm").addEventListener("submit", e => {
       e.preventDefault();
-      const id = document.getElementById("editId").value;
-      const brandSel = document.getElementById("tBrand").value;
-      const brand = brandSel === "Otra" ? document.getElementById("tBrandOther").value.trim() : brandSel;
-      const payload = {
-        brand: brand || "Genérica",
-        model: document.getElementById("tModel").value.trim(),
-        size: document.getElementById("tSize").value.trim().toUpperCase(),
-        condition: document.getElementById("tCondition").value,
-        tread: document.getElementById("tCondition").value === "Usada" ? Number(document.getElementById("tTread").value) : 100,
-        price: Number(document.getElementById("tPrice").value),
-        qty: Math.max(1, Number(document.getElementById("tQty").value)),
-        location: document.getElementById("tLocation").value.trim().toUpperCase(),
-        notes: document.getElementById("tNotes").value.trim(),
-        updatedAt: Date.now()
+      const editId = document.getElementById("editId").value;
+      const entry = {
+        id: editId || String(Date.now()),
+        brand: document.getElementById("brandInput").value.trim() || "Goodyear",
+        model: document.getElementById("modelInput").value.trim(),
+        size: document.getElementById("sizeInput").value.trim(),
+        price: Number(document.getElementById("priceInput").value) || 0,
+        qty: Number(document.getElementById("qtyInput").value) || 0,
+        cond: document.getElementById("condInput").value,
+        photo: document.getElementById("photoInput").value.trim()
       };
 
-      if (id) {
-        await update(ref(db, `llantas/${id}`), payload);
+      if (editId) {
+        tires = tires.map(t => t.id === editId ? entry : t);
       } else {
-        await push(llantasRef, payload);
+        tires.unshift(entry);
       }
-      closeModal("tireModal");
-    };
+      saveTires(tires);
+      resetForm();
+      renderGrid();
+    });
 
-    window.adjustStock = async function(id, delta) {
-      const t = tires.find(x => x.id === id);
-      if (!t) return;
-      const next = Number(t.qty) + delta;
-      if (next <= 0) {
-        if (confirm(`¿Se agotó "${t.brand} ${t.size}"? ¿Quieres borrarla del stock?`)) {
-          await remove(ref(db, `llantas/${id}`));
-        }
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("tireForm").reset();
+      document.getElementById("brandInput").value = "Goodyear";
+      document.getElementById("saveTireBtn").textContent = "Guardar llanta";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    // Modal y ojito
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (isAdmin) {
+        adminPanel.classList.toggle("active");
         return;
       }
-      await update(ref(db, `llantas/${id}`), { qty: next });
-    };
+      document.getElementById("authError").textContent = "";
+      pwdInput.value = "";
+      pwdInput.type = "password";
+      authModal.classList.add("open");
+      pwdInput.focus();
+    });
 
-    window.deleteTire = async function(id) {
-      const t = tires.find(x => x.id === id);
-      if (!t) return;
-      if (confirm(`¿Seguro que ya se vendió y quieres eliminar "${t.brand} ${t.size}"?`)) {
-        await remove(ref(db, `llantas/${id}`));
-      }
-    };
+    document.getElementById("toggleEyeBtn").addEventListener("click", () => {
+      const showing = pwdInput.type === "text";
+      pwdInput.type = showing ? "password" : "text";
+      eyeIcon.innerHTML = showing
+        ? `<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>`
+        : `<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+    });
 
-    window.seedExamples = async function() {
-      const samples = [
-        { brand: "Michelin", model: "Defender LTX", size: "265/70R17", condition: "Nueva", tread: 100, price: 145, qty: 4, location: "A", notes: "Ideal para camioneta", updatedAt: Date.now() },
-        { brand: "Goodyear", model: "Assurance", size: "205/55R16", condition: "Usada", tread: 85, price: 45, qty: 2, location: "B", notes: "Excelente estado", updatedAt: Date.now() },
-        { brand: "BFGoodrich", model: "All-Terrain T/A", size: "275/65R18", condition: "Usada", tread: 75, price: 85, qty: 1, location: "C", notes: "Sola, lista para instalar", updatedAt: Date.now() }
-      ];
-      for (const s of samples) {
-        await push(llantasRef, s);
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => {
+      authModal.classList.remove("open");
+    });
+
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (pwdInput.value === ADMIN_PASS) {
+        isAdmin = true;
+        authModal.classList.remove("open");
+        adminPanel.classList.add("active");
+        renderGrid();
+      } else {
+        document.getElementById("authError").textContent = "Contraseña incorrecta.";
       }
-    };
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      isAdmin = false;
+      adminPanel.classList.remove("active");
+      resetForm();
+      renderGrid();
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      tires = [...DEFAULT_TIRES];
+      saveTires(tires);
+      renderGrid();
+    });
+
+    searchEl.addEventListener("input", renderGrid);
+    document.getElementById("searchBtn").addEventListener("click", renderGrid);
+
+    renderGrid();
   </script>
 </body>
 </html>
