@@ -325,6 +325,50 @@
     }
     .error-msg { color: var(--accent); font-size: 0.83rem; min-height: 18px; margin-top: 6px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    .site-footer {
+      background: var(--carbon);
+      color: #e5e7eb;
+      border-top: 3px solid var(--accent);
+      margin-top: 36px;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-meta small {
+      display: block;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      background: var(--carbon-2);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .social-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -464,6 +508,21 @@
       </form>
     </div>
   </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-meta">
+        <strong>Galaxy Tire Shop</strong> · 19172 Galaxy Blvd, New Caney, TX 77357
+        <small>Tel: (832) 989-0115 · Inventario en tiempo real</small>
+      </div>
+      <nav class="social-row" aria-label="Redes sociales y contacto">
+        <a class="social-btn" href="tel:+18329890115">Llamar</a>
+        <a class="social-btn" target="_blank" rel="noopener" href="https://wa.me/18329890115">WhatsApp</a>
+        <a class="social-btn" target="_blank" rel="noopener" href="https://www.facebook.com/share/1EzdKZZMYH/?mibextid=wwXIfr">Facebook</a>
+        <a class="social-btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=19172+Galaxy+Blvd,+New+Caney,+TX+77357">Maps</a>
+      </nav>
+    </div>
+  </footer>
 
   <script>
     const ADMIN_PASS = "galaxy2026";
