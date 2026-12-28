@@ -172,6 +172,27 @@
       font-size: 0.92rem;
       background: #fff;
     }
+    .size-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .size-row input { flex: 1; min-width: 0; }
+    .dots-btn {
+      border: 1px solid #888c8c;
+      background: #f0f2f2;
+      color: var(--amz-text);
+      border-radius: 7px;
+      padding: 0 11px;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .dots-btn.free-mode {
+      background: var(--amz-yellow);
+      border-color: var(--amz-yellow-hover);
+    }
 
     .grid {
       display: grid;
@@ -327,15 +348,23 @@
           <input id="customBrandInput" type="text" placeholder="Ej. Kumho" />
         </div>
         <div class="field">
-          <label for="sizeInput">Medida (números y /)</label>
-          <input
-            id="sizeInput"
-            type="text"
-            inputmode="decimal"
-            pattern="[0-9/RPr-zA-Z.-]+"
-            placeholder="205/55R16"
-            required
-          />
+          <label id="sizeLabel" for="sizeInput">Medida (auto / y R)</label>
+          <div class="size-row">
+            <input
+              id="sizeInput"
+              type="text"
+              inputmode="decimal"
+              placeholder="225/55R16"
+              required
+            />
+            <button
+              id="freeSizeBtn"
+              class="dots-btn"
+              type="button"
+              title="Modo libre (...): escribe lo que quieras"
+              aria-pressed="false"
+            >...</button>
+          </div>
         </div>
         <div class="field">
           <label for="priceInput">Precio (USD)</label>
@@ -403,6 +432,7 @@
     let tires = [];
     let isAdmin = false;
     let stream = null;
+    let freeSizeMode = false;
 
     const gridEl = document.getElementById("grid");
     const searchEl = document.getElementById("searchInput");
@@ -414,11 +444,52 @@
     const brandSelect = document.getElementById("brandSelect");
     const customBrandWrap = document.getElementById("customBrandWrap");
     const customBrandInput = document.getElementById("customBrandInput");
+    const sizeInput = document.getElementById("sizeInput");
+    const freeSizeBtn = document.getElementById("freeSizeBtn");
+    const sizeLabel = document.getElementById("sizeLabel");
 
     brandSelect.addEventListener("change", () => {
       const isOther = brandSelect.value === "Otra";
       customBrandWrap.style.display = isOther ? "flex" : "none";
       if (isOther) customBrandInput.focus();
+    });
+
+    function setFreeSizeMode(enabled) {
+      freeSizeMode = enabled;
+      freeSizeBtn.classList.toggle("free-mode", enabled);
+      freeSizeBtn.setAttribute("aria-pressed", String(enabled));
+      sizeInput.inputMode = enabled ? "text" : "decimal";
+      sizeLabel.textContent = enabled ? "Medida (modo libre ...)" : "Medida (auto / y R)";
+      sizeInput.placeholder = enabled ? "Escribe medida o nota libre..." : "225/55R16";
+    }
+
+    freeSizeBtn.addEventListener("click", () => {
+      setFreeSizeMode(!freeSizeMode);
+      sizeInput.focus();
+    });
+
+    // Autocompleta "/" tras 3 dígitos y "R" tras perfil (ej. 225 -> 225/ -> 225/55R -> 225/55R16)
+    sizeInput.addEventListener("input", () => {
+      if (freeSizeMode) return;
+      const raw = sizeInput.value.toUpperCase();
+      const digitsOnly = raw.replace(/\D/g, "");
+
+      if (!digitsOnly) {
+        sizeInput.value = "";
+        return;
+      }
+
+      const width = digitsOnly.slice(0, 3);
+      const profile = digitsOnly.slice(3, 5);
+      const rim = digitsOnly.slice(5, 7);
+
+      let formatted = width;
+      if (digitsOnly.length >= 3) formatted += "/";
+      if (profile.length > 0) formatted += profile;
+      if (digitsOnly.length >= 5) formatted += "R";
+      if (rim.length > 0) formatted += rim;
+
+      sizeInput.value = formatted;
     });
 
     function setBanner(msg, type = "") {
@@ -432,7 +503,6 @@
       canvas.height = 480;
       const ctx = canvas.getContext("2d");
 
-      // Fondo de taller con iluminación lateral
       const bg = ctx.createRadialGradient(460, 120, 40, 320, 240, 520);
       bg.addColorStop(0, "#2f3846");
       bg.addColorStop(0.55, "#151920");
@@ -442,7 +512,6 @@
 
       const cx = 320, cy = 242, rOuter = 178, rRim = 88;
 
-      // Sombra de contacto fuerte para dar volumen
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, cy + 16, rOuter + 14, rOuter + 4, 0, 0, Math.PI * 2);
@@ -451,7 +520,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Tacos 3D en el perímetro
       for (let i = 0; i < 52; i++) {
         const a = (i / 52) * Math.PI * 2;
         const lit = Math.cos(a - 0.7) * 0.5 + 0.5;
@@ -465,7 +533,6 @@
         ctx.restore();
       }
 
-      // Cuerpo de hule con volumen esférico
       const rubber = ctx.createRadialGradient(cx - 58, cy - 62, 42, cx + 15, cy + 20, rOuter + 18);
       rubber.addColorStop(0, "#505864");
       rubber.addColorStop(0.38, "#262b33");
@@ -476,7 +543,6 @@
       ctx.fillStyle = rubber;
       ctx.fill();
 
-      // Bisel exterior y de hombro (profundidad)
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter - 10, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255,255,255,0.08)";
@@ -489,13 +555,9 @@
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      // Texto curvo superior en relieve gris metálico
       drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 43, -Math.PI / 2, false, "#dce2e8", 20);
+      drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#bcc6d0", 18);
 
-      // Medida inferior al derecho
-      drawArcWord(ctx, (size || "205/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#bcc6d0", 18);
-
-      // Rin con bisel metálico y reflejo
       const rim = ctx.createRadialGradient(cx - 28, cy - 30, 8, cx, cy, rRim);
       rim.addColorStop(0, "#eef3f8");
       rim.addColorStop(0.45, "#8b95a2");
@@ -512,13 +574,11 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Centro hundido
       ctx.beginPath();
       ctx.arc(cx, cy, 32, 0, Math.PI * 2);
       ctx.fillStyle = "#12151a";
       ctx.fill();
 
-      // 5 birlos con sombra
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         const bx = cx + Math.cos(a) * 56;
@@ -533,7 +593,6 @@
         ctx.fill();
       }
 
-      // Badge de estado en esquina
       const badge = (cond || "NUEVA").toUpperCase();
       ctx.fillStyle = "rgba(19, 25, 33, 0.9)";
       ctx.fillRect(14, 14, 88, 28);
@@ -683,7 +742,9 @@
         customBrandWrap.style.display = "flex";
         customBrandInput.value = brand;
       }
-      document.getElementById("sizeInput").value = item.size || "";
+      const sizeVal = item.size || "";
+      setFreeSizeMode(!/^\d{3}\/\d{2}R\d{2}$/i.test(sizeVal) && sizeVal.length > 0);
+      sizeInput.value = sizeVal;
       document.getElementById("priceInput").value = item.price ?? 0;
       document.getElementById("qtyInput").value = item.qty ?? 0;
       document.getElementById("condInput").value = item.cond || "Nueva";
@@ -714,7 +775,7 @@
       const entry = {
         id,
         brand: chosenBrand,
-        size: document.getElementById("sizeInput").value.trim(),
+        size: sizeInput.value.trim(),
         price: Number(document.getElementById("priceInput").value) || 0,
         qty: Number(document.getElementById("qtyInput").value) || 0,
         cond: document.getElementById("condInput").value,
@@ -741,6 +802,7 @@
       document.getElementById("tireForm").reset();
       brandSelect.value = "Goodyear";
       customBrandWrap.style.display = "none";
+      setFreeSizeMode(false);
       document.getElementById("saveTireBtn").textContent = "Guardar llanta";
       document.getElementById("cancelEditBtn").style.display = "none";
     }
