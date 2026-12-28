@@ -213,7 +213,7 @@
       aspect-ratio: 4 / 3;
       border-radius: 8px;
       overflow: hidden;
-      background: #14171c;
+      background: #101318;
     }
     .tire-media img {
       width: 100%;
@@ -301,15 +301,15 @@
 
   <main class="container">
     <div class="sync-row">
-      <div id="syncBanner" class="sync-banner">Cargando desde Firebase...</div>
-      <button id="refreshBtn" class="btn" type="button">Actualizar ahora</button>
+      <div id="syncBanner" class="sync-banner">Buscando...</div>
+      <button id="refreshBtn" class="btn" type="button">Actualizar</button>
     </div>
 
     <section id="adminPanel" class="admin-panel" aria-label="Panel de administración">
       <div class="admin-header">
         <div>
           <h2 style="margin:0;font-size:1.15rem;">Administración de Inventario</h2>
-          <div style="font-size:0.83rem;color:var(--amz-muted);">Escribe directo en /tires de tu base.</div>
+          <div style="font-size:0.83rem;color:var(--amz-muted);">Si agregas la misma medida, marca y estado, se suma automático.</div>
         </div>
         <div style="display:flex;gap:8px;">
           <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
@@ -340,12 +340,8 @@
             <option value="Toyo">Toyo</option>
             <option value="Falken">Falken</option>
             <option value="Nitto">Nitto</option>
-            <option value="Otra">Otra</option>
+            <option value="Otros">Otros</option>
           </select>
-        </div>
-        <div class="field" id="customBrandWrap" style="display:none;">
-          <label for="customBrandInput">Marca personalizada</label>
-          <input id="customBrandInput" type="text" placeholder="Ej. Kumho" />
         </div>
         <div class="field">
           <label id="sizeLabel" for="sizeInput">Medida (auto / y R)</label>
@@ -361,7 +357,7 @@
               id="freeSizeBtn"
               class="dots-btn"
               type="button"
-              title="Modo libre (...): escribe lo que quieras"
+              title="Modo libre (...): teclado normal"
               aria-pressed="false"
             >...</button>
           </div>
@@ -377,8 +373,8 @@
         <div class="field">
           <label for="condInput">Estado</label>
           <select id="condInput">
+            <option value="Usada" selected>Usada</option>
             <option value="Nueva">Nueva</option>
-            <option value="Usada">Usada</option>
           </select>
         </div>
         <div class="field" style="grid-column: 1 / -1;">
@@ -426,7 +422,7 @@
     const KNOWN_BRANDS = [
       "Goodyear", "Michelin", "BFGoodrich", "Bridgestone", "Firestone",
       "Continental", "Pirelli", "Yokohama", "Cooper", "Hankook",
-      "Toyo", "Falken", "Nitto"
+      "Toyo", "Falken", "Nitto", "Otros"
     ];
 
     let tires = [];
@@ -442,25 +438,19 @@
     const pwdInput = document.getElementById("pwdInput");
     const eyeIcon = document.getElementById("eyeIcon");
     const brandSelect = document.getElementById("brandSelect");
-    const customBrandWrap = document.getElementById("customBrandWrap");
-    const customBrandInput = document.getElementById("customBrandInput");
     const sizeInput = document.getElementById("sizeInput");
     const freeSizeBtn = document.getElementById("freeSizeBtn");
     const sizeLabel = document.getElementById("sizeLabel");
-
-    brandSelect.addEventListener("change", () => {
-      const isOther = brandSelect.value === "Otra";
-      customBrandWrap.style.display = isOther ? "flex" : "none";
-      if (isOther) customBrandInput.focus();
-    });
 
     function setFreeSizeMode(enabled) {
       freeSizeMode = enabled;
       freeSizeBtn.classList.toggle("free-mode", enabled);
       freeSizeBtn.setAttribute("aria-pressed", String(enabled));
+      // En modo libre (...) activa el teclado normal completo
+      sizeInput.type = "text";
       sizeInput.inputMode = enabled ? "text" : "decimal";
       sizeLabel.textContent = enabled ? "Medida (modo libre ...)" : "Medida (auto / y R)";
-      sizeInput.placeholder = enabled ? "Escribe medida o nota libre..." : "225/55R16";
+      sizeInput.placeholder = enabled ? "Escribe lo que quieras..." : "225/55R16";
     }
 
     freeSizeBtn.addEventListener("click", () => {
@@ -468,17 +458,13 @@
       sizeInput.focus();
     });
 
-    // Autocompleta "/" tras 3 dígitos y "R" tras perfil (ej. 225 -> 225/ -> 225/55R -> 225/55R16)
     sizeInput.addEventListener("input", () => {
       if (freeSizeMode) return;
-      const raw = sizeInput.value.toUpperCase();
-      const digitsOnly = raw.replace(/\D/g, "");
-
+      const digitsOnly = sizeInput.value.replace(/\D/g, "");
       if (!digitsOnly) {
         sizeInput.value = "";
         return;
       }
-
       const width = digitsOnly.slice(0, 3);
       const profile = digitsOnly.slice(3, 5);
       const rim = digitsOnly.slice(5, 7);
@@ -503,98 +489,130 @@
       canvas.height = 480;
       const ctx = canvas.getContext("2d");
 
-      const bg = ctx.createRadialGradient(460, 120, 40, 320, 240, 520);
-      bg.addColorStop(0, "#2f3846");
-      bg.addColorStop(0.55, "#151920");
-      bg.addColorStop(1, "#090b0e");
+      // Fondo de estudio profesional
+      const bg = ctx.createRadialGradient(480, 100, 30, 320, 240, 560);
+      bg.addColorStop(0, "#333d4b");
+      bg.addColorStop(0.5, "#151a22");
+      bg.addColorStop(1, "#07090c");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 640, 480);
 
-      const cx = 320, cy = 242, rOuter = 178, rRim = 88;
+      const cx = 320, cy = 240, rOuter = 180, rRim = 90;
 
+      // Sombra de contacto suave
       ctx.save();
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 16, rOuter + 14, rOuter + 4, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0,0,0,0.68)";
-      ctx.filter = "blur(10px)";
+      ctx.ellipse(cx, cy + 18, rOuter + 14, rOuter + 4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.filter = "blur(12px)";
       ctx.fill();
       ctx.restore();
 
-      for (let i = 0; i < 52; i++) {
-        const a = (i / 52) * Math.PI * 2;
-        const lit = Math.cos(a - 0.7) * 0.5 + 0.5;
+      // Banda exterior con tacos esculpidos 3D
+      for (let i = 0; i < 56; i++) {
+        const a = (i / 56) * Math.PI * 2;
+        const lit = Math.cos(a - 0.8) * 0.5 + 0.5;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(a);
-        ctx.fillStyle = `rgb(${Math.round(22 + lit * 44)}, ${Math.round(25 + lit * 48)}, ${Math.round(31 + lit * 56)})`;
+        ctx.fillStyle = `rgb(${Math.round(18 + lit * 48)}, ${Math.round(21 + lit * 52)}, ${Math.round(26 + lit * 60)})`;
         ctx.beginPath();
-        ctx.roundRect(-8, -rOuter - 10, 16, 20, 3);
+        ctx.roundRect(-7, -rOuter - 10, 14, 22, 3);
         ctx.fill();
         ctx.restore();
       }
 
-      const rubber = ctx.createRadialGradient(cx - 58, cy - 62, 42, cx + 15, cy + 20, rOuter + 18);
-      rubber.addColorStop(0, "#505864");
-      rubber.addColorStop(0.38, "#262b33");
-      rubber.addColorStop(0.78, "#14171c");
-      rubber.addColorStop(1, "#090b0d");
+      // Costado principal con volumen realista
+      const rubber = ctx.createRadialGradient(cx - 60, cy - 64, 38, cx + 10, cy + 16, rOuter + 22);
+      rubber.addColorStop(0, "#56606e");
+      rubber.addColorStop(0.35, "#282e36");
+      rubber.addColorStop(0.75, "#12151a");
+      rubber.addColorStop(1, "#07090c");
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
       ctx.fillStyle = rubber;
       ctx.fill();
 
+      // Anillos sutiles de relieve en el costado
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter - 10, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.09)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOuter - 20, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(0,0,0,0.4)";
+      ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(cx, cy, rRim + 12, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(0,0,0,0.65)";
+      ctx.strokeStyle = "rgba(0,0,0,0.72)";
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 43, -Math.PI / 2, false, "#dce2e8", 20);
-      drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 43, Math.PI / 2, true, "#bcc6d0", 18);
+      // Texto superior (marca) y texto inferior (medida) ambos al derecho de izq a der
+      const upperText = (brand || "GOODYEAR").toUpperCase();
+      const lowerText = (size || "225/55R16").toUpperCase();
+      drawArcWord(ctx, upperText, cx, cy, rOuter - 44, -Math.PI / 2, false, "#e3e8ee", 20);
+      drawArcWord(ctx, lowerText, cx, cy, rOuter - 44, Math.PI / 2, true, "#c7d0da", 19);
 
+      // Rin metálico con reflejo radial
       const rim = ctx.createRadialGradient(cx - 28, cy - 30, 8, cx, cy, rRim);
-      rim.addColorStop(0, "#eef3f8");
-      rim.addColorStop(0.45, "#8b95a2");
-      rim.addColorStop(0.82, "#3a414b");
-      rim.addColorStop(1, "#181c21");
+      rim.addColorStop(0, "#f2f6fa");
+      rim.addColorStop(0.42, "#929ca9");
+      rim.addColorStop(0.8, "#363d47");
+      rim.addColorStop(1, "#161a1f");
       ctx.beginPath();
       ctx.arc(cx, cy, rRim, 0, Math.PI * 2);
       ctx.fillStyle = rim;
       ctx.fill();
 
+      // Aro interior brillante
       ctx.beginPath();
-      ctx.arc(cx, cy, rRim - 2, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.arc(cx, cy, rRim - 3, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
+      // Rayos simples de rin deportivo
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a);
+        ctx.fillStyle = "rgba(20, 24, 30, 0.35)";
+        ctx.beginPath();
+        ctx.roundRect(-8, -rRim + 8, 16, rRim - 40, 6);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Centro hundido
       ctx.beginPath();
       ctx.arc(cx, cy, 32, 0, Math.PI * 2);
-      ctx.fillStyle = "#12151a";
+      ctx.fillStyle = "#111419";
       ctx.fill();
 
+      // 5 birlos
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         const bx = cx + Math.cos(a) * 56;
         const by = cy + Math.sin(a) * 56;
         ctx.beginPath();
         ctx.arc(bx + 1.5, by + 2, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(bx, by, 6, 0, Math.PI * 2);
+        ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = "#2b3038";
         ctx.fill();
       }
 
-      const badge = (cond || "NUEVA").toUpperCase();
-      ctx.fillStyle = "rgba(19, 25, 33, 0.9)";
+      // Etiqueta limpia de estado en esquina
+      const badge = (cond || "USADA").toUpperCase();
+      ctx.fillStyle = "rgba(19, 25, 33, 0.92)";
       ctx.fillRect(14, 14, 88, 28);
       ctx.fillStyle = "#febd69";
       ctx.font = "700 13px Arial, sans-serif";
@@ -620,7 +638,7 @@
         ctx.save();
         ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
         ctx.rotate(rot);
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillStyle = "rgba(0,0,0,0.78)";
         ctx.fillText(ch, 0, 2);
         ctx.fillStyle = color;
         ctx.fillText(ch, 0, 0);
@@ -631,9 +649,9 @@
         const start = centerAngle - totalAngle / 2;
         chars.forEach((ch, i) => drawGlyph(ch, start + i * step, start + i * step + Math.PI / 2));
       } else {
-        const reversed = [...chars].reverse();
+        // Parte inferior: de izquierda a derecha sin invertir el orden de las letras
         const start = centerAngle + totalAngle / 2;
-        reversed.forEach((ch, i) => drawGlyph(ch, start - i * step, start - i * step - Math.PI / 2));
+        chars.forEach((ch, i) => drawGlyph(ch, start - i * step, start - i * step - Math.PI / 2));
       }
       ctx.restore();
     }
@@ -649,16 +667,16 @@
     }
 
     async function fetchTires() {
-      setBanner("Actualizando desde Firebase...");
+      setBanner("Buscando...");
       try {
         const res = await fetch(TIRES_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         tires = normalizeData(data);
-        setBanner(`En vivo · ${tires.length} registro(s) en Firebase`, "ok");
+        setBanner(`Actualizado · ${tires.length} registro(s)`, "ok");
       } catch (err) {
         tires = [];
-        setBanner(`Sin conexión a Firebase (${err.message}). Revisa URL o Reglas.`, "err");
+        setBanner(`Sin conexión (${err.message}).`, "err");
       }
       renderGrid();
     }
@@ -691,14 +709,14 @@
       renderStats();
 
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No hay llantas en Firebase para mostrar.</div>`;
+        gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;">No hay llantas para mostrar.</div>`;
         return;
       }
 
       gridEl.innerHTML = filtered.map(t => {
-        const brand = t.brand || "Goodyear";
+        const brand = t.brand || "Otros";
         const size = t.size || "";
-        const cond = t.cond || "Nueva";
+        const cond = t.cond || "Usada";
         const imgSrc = t.photo && String(t.photo).trim()
           ? String(t.photo).trim()
           : generateGoodyearTireDataUrl(brand, size, cond);
@@ -732,22 +750,14 @@
       const item = tires.find(t => String(t.id) === String(id));
       if (!item) return;
       document.getElementById("editId").value = item.id;
-      const brand = item.brand || "Goodyear";
-      if (KNOWN_BRANDS.includes(brand)) {
-        brandSelect.value = brand;
-        customBrandWrap.style.display = "none";
-        customBrandInput.value = "";
-      } else {
-        brandSelect.value = "Otra";
-        customBrandWrap.style.display = "flex";
-        customBrandInput.value = brand;
-      }
+      const brand = item.brand || "Otros";
+      brandSelect.value = KNOWN_BRANDS.includes(brand) ? brand : "Otros";
       const sizeVal = item.size || "";
       setFreeSizeMode(!/^\d{3}\/\d{2}R\d{2}$/i.test(sizeVal) && sizeVal.length > 0);
       sizeInput.value = sizeVal;
       document.getElementById("priceInput").value = item.price ?? 0;
       document.getElementById("qtyInput").value = item.qty ?? 0;
-      document.getElementById("condInput").value = item.cond || "Nueva";
+      document.getElementById("condInput").value = item.cond || "Usada";
       document.getElementById("photoInput").value = item.photo || "";
       document.getElementById("saveTireBtn").textContent = "Actualizar llanta";
       document.getElementById("cancelEditBtn").style.display = "inline-flex";
@@ -755,10 +765,10 @@
     };
 
     window.deleteTire = async function(id) {
-      setBanner("Borrando en Firebase...");
+      setBanner("Borrando...");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, { method: "DELETE" });
       if (!res.ok) {
-        setBanner(`Error al borrar en Firebase (HTTP ${res.status}). Revisa Reglas.`, "err");
+        setBanner(`Error al borrar (HTTP ${res.status}).`, "err");
         return;
       }
       await fetchTires();
@@ -767,22 +777,34 @@
     document.getElementById("tireForm").addEventListener("submit", async e => {
       e.preventDefault();
       const editId = document.getElementById("editId").value;
-      const id = editId || String(Date.now());
-      const chosenBrand = brandSelect.value === "Otra"
-        ? (customBrandInput.value.trim() || "Goodyear")
-        : brandSelect.value;
+      const brand = brandSelect.value || "Otros";
+      const size = sizeInput.value.trim();
+      const price = Number(document.getElementById("priceInput").value) || 0;
+      const qty = Number(document.getElementById("qtyInput").value) || 0;
+      const cond = document.getElementById("condInput").value || "Usada";
+      const photo = document.getElementById("photoInput").value.trim();
 
+      // Si es nueva alta y ya existe misma medida + marca + estado, suma la cantidad
+      const match = !editId
+        ? tires.find(t =>
+            String(t.size || "").trim().toLowerCase() === size.toLowerCase() &&
+            String(t.brand || "").trim().toLowerCase() === brand.toLowerCase() &&
+            String(t.cond || "").trim().toLowerCase() === cond.toLowerCase()
+          )
+        : null;
+
+      const id = editId || (match ? String(match.id) : String(Date.now()));
       const entry = {
         id,
-        brand: chosenBrand,
-        size: sizeInput.value.trim(),
-        price: Number(document.getElementById("priceInput").value) || 0,
-        qty: Number(document.getElementById("qtyInput").value) || 0,
-        cond: document.getElementById("condInput").value,
-        photo: document.getElementById("photoInput").value.trim()
+        brand,
+        size,
+        price: price || (match ? Number(match.price) || 0 : 0),
+        qty: match ? (Number(match.qty) || 0) + qty : qty,
+        cond,
+        photo: photo || (match ? (match.photo || "") : "")
       };
 
-      setBanner("Guardando en Firebase...");
+      setBanner(match ? "Sumando cantidad..." : "Guardando...");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -790,7 +812,7 @@
       });
 
       if (!res.ok) {
-        setBanner(`No cayó en Firebase (HTTP ${res.status}). Revisa Reglas.`, "err");
+        setBanner(`Error al guardar (HTTP ${res.status}).`, "err");
         return;
       }
       resetForm();
@@ -801,7 +823,7 @@
       document.getElementById("editId").value = "";
       document.getElementById("tireForm").reset();
       brandSelect.value = "Goodyear";
-      customBrandWrap.style.display = "none";
+      document.getElementById("condInput").value = "Usada";
       setFreeSizeMode(false);
       document.getElementById("saveTireBtn").textContent = "Guardar llanta";
       document.getElementById("cancelEditBtn").style.display = "none";
