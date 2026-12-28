@@ -10,7 +10,7 @@
       --amz-navy-light: #232f3e;
       --amz-yellow: #febd69;
       --amz-yellow-hover: #f3a847;
-      --amz-bg: #eaeded;
+      --amz-bg: #eef1f2;
       --amz-card: #ffffff;
       --amz-text: #0f1111;
       --amz-muted: #565959;
@@ -24,6 +24,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--amz-bg);
       color: var(--amz-text);
+      -webkit-font-smoothing: antialiased;
     }
 
     .topbar {
@@ -38,13 +39,15 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
     .brand {
       display: flex;
       align-items: baseline;
       gap: 8px;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
     }
     .brand span { color: var(--amz-yellow); }
     .search-wrap {
@@ -56,7 +59,7 @@
       width: 100%;
       border: none;
       padding: 9px 12px;
-      border-radius: 6px 0 0 6px;
+      border-radius: 7px 0 0 7px;
       font-size: 0.95rem;
       outline: none;
     }
@@ -65,8 +68,8 @@
       background: var(--amz-yellow);
       color: var(--amz-text);
       font-weight: 700;
-      padding: 0 14px;
-      border-radius: 0 6px 6px 0;
+      padding: 0 15px;
+      border-radius: 0 7px 7px 0;
       cursor: pointer;
     }
     .search-wrap button:hover { background: var(--amz-yellow-hover); }
@@ -84,24 +87,40 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn-primary {
       background: var(--amz-yellow);
       border-color: var(--amz-yellow-hover);
     }
     .btn-primary:hover { background: var(--amz-yellow-hover); }
-    .btn-dark {
-      background: var(--amz-navy-light);
+    .btn-pencil {
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      border-color: #3a4553;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      border-radius: 9px;
+    }
+    .btn-pencil:hover {
+      background: rgba(254, 189, 105, 0.2);
+      border-color: var(--amz-yellow);
+      color: var(--amz-yellow);
+    }
+    .btn-pencil.active {
+      background: var(--amz-yellow);
+      border-color: var(--amz-yellow-hover);
+      color: var(--amz-navy);
     }
 
     .subbar {
       background: var(--amz-navy-light);
       color: #e7e9ec;
       padding: 8px 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -110,14 +129,14 @@
     }
     .subbar a { color: var(--amz-yellow); text-decoration: none; font-weight: 600; }
 
-    .container { max-width: 1220px; margin: 16px auto; padding: 0 14px 48px; }
+    .container { max-width: 1220px; margin: 16px auto; padding: 0 14px 56px; }
     .sync-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .sync-banner { font-size: 0.84rem; color: var(--amz-muted); font-weight: 600; }
     .sync-banner.err { color: #b12704; }
@@ -127,10 +146,10 @@
       display: none;
       background: var(--amz-card);
       border: 1px solid var(--amz-border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      box-shadow: 0 8px 24px rgba(19, 25, 33, 0.08);
     }
     .admin-panel.active { display: block; }
     .admin-header {
@@ -150,10 +169,10 @@
       margin-bottom: 14px;
     }
     .stat-box {
-      background: #f7f8f8;
+      background: #f8f9fa;
       border: 1px solid var(--amz-border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
     }
     .stat-box .lbl { font-size: 0.78rem; color: var(--amz-muted); }
     .stat-box .val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
@@ -166,11 +185,15 @@
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 0.8rem; font-weight: 600; color: var(--amz-muted); }
     .field input, .field select {
-      padding: 8px 10px;
-      border: 1px solid #888c8c;
-      border-radius: 7px;
-      font-size: 0.92rem;
+      padding: 9px 11px;
+      border: 1px solid #9aa0a6;
+      border-radius: 8px;
+      font-size: 0.94rem;
       background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid rgba(254, 189, 105, 0.55);
+      border-color: var(--amz-navy-light);
     }
     .size-row {
       display: flex;
@@ -179,11 +202,11 @@
     }
     .size-row input { flex: 1; min-width: 0; }
     .dots-btn {
-      border: 1px solid #888c8c;
-      background: #f0f2f2;
+      border: 1px solid #9aa0a6;
+      background: #f2f4f5;
       color: var(--amz-text);
-      border-radius: 7px;
-      padding: 0 11px;
+      border-radius: 8px;
+      padding: 0 12px;
       font-weight: 800;
       font-size: 1rem;
       line-height: 1;
@@ -192,28 +215,30 @@
     .dots-btn.free-mode {
       background: var(--amz-yellow);
       border-color: var(--amz-yellow-hover);
+      color: var(--amz-navy);
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
       gap: 14px;
     }
     .card {
       background: var(--amz-card);
       border: 1px solid var(--amz-border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 2px 8px rgba(19, 25, 33, 0.04);
     }
     .tire-media {
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 8px;
+      border-radius: 9px;
       overflow: hidden;
-      background: #101318;
+      background: #0e1217;
     }
     .tire-media img {
       width: 100%;
@@ -221,9 +246,9 @@
       object-fit: cover;
       display: block;
     }
-    .title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .title { font-weight: 700; font-size: 1.02rem; margin: 0; }
     .meta { font-size: 0.84rem; color: var(--amz-muted); }
-    .price { font-size: 1.25rem; font-weight: 800; }
+    .price { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; }
     .stock { font-size: 0.82rem; font-weight: 700; color: var(--amz-ok); }
     .stock.low { color: #b12704; }
     .card-actions {
@@ -232,13 +257,13 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    .card-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.82rem; }
+    .card-actions .btn { flex: 1; justify-content: center; padding: 7px 9px; font-size: 0.82rem; }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.58);
+      background: rgba(0, 0, 0, 0.58);
       z-index: 80;
       align-items: center;
       justify-content: center;
@@ -249,9 +274,9 @@
       background: #fff;
       width: 100%;
       max-width: 390px;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
     }
     .modal h3 { margin: 0 0 6px; }
     .modal p { margin: 0 0 12px; font-size: 0.88rem; color: var(--amz-muted); }
@@ -287,7 +312,12 @@
       <button id="searchBtn" type="button">Buscar</button>
     </div>
     <div class="nav-actions">
-      <button id="adminToggleBtn" class="btn btn-dark" type="button">Panel Admin</button>
+      <button id="adminToggleBtn" class="btn btn-pencil" type="button" aria-label="Editar inventario" title="Editar inventario">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          <path d="m15 5 4 4"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -305,11 +335,11 @@
       <button id="refreshBtn" class="btn" type="button">Actualizar</button>
     </div>
 
-    <section id="adminPanel" class="admin-panel" aria-label="Panel de administración">
+    <section id="adminPanel" class="admin-panel" aria-label="Administración de inventario">
       <div class="admin-header">
         <div>
-          <h2 style="margin:0;font-size:1.15rem;">Administración de Inventario</h2>
-          <div style="font-size:0.83rem;color:var(--amz-muted);">Si agregas la misma medida, marca y estado, se suma automático.</div>
+          <h2 style="margin:0;font-size:1.15rem;">Inventario</h2>
+          <div style="font-size:0.83rem;color:var(--amz-muted);">Duplicados con misma marca, medida y estado suman cantidad.</div>
         </div>
         <div style="display:flex;gap:8px;">
           <button id="lockAdminBtn" class="btn" type="button">Cerrar sesión</button>
@@ -350,6 +380,8 @@
               id="sizeInput"
               type="text"
               inputmode="decimal"
+              autocapitalize="off"
+              autocomplete="off"
               placeholder="225/55R16"
               required
             />
@@ -357,7 +389,7 @@
               id="freeSizeBtn"
               class="dots-btn"
               type="button"
-              title="Modo libre (...): teclado normal"
+              title="Modo libre (...): teclado de letras"
               aria-pressed="false"
             >...</button>
           </div>
@@ -368,7 +400,7 @@
         </div>
         <div class="field">
           <label for="qtyInput">Cantidad</label>
-          <input id="qtyInput" type="number" min="0" inputmode="numeric" placeholder="4" required />
+          <input id="qtyInput" type="number" min="1" inputmode="numeric" placeholder="2" required />
         </div>
         <div class="field">
           <label for="condInput">Estado</label>
@@ -394,7 +426,7 @@
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal">
       <h3 id="authTitle">Acceso Administrador</h3>
-      <p>Ingresa la contraseña para abrir el panel de inventario.</p>
+      <p>Ingresa la contraseña para editar el inventario.</p>
       <form id="authForm">
         <div class="pwd-box">
           <input id="pwdInput" type="password" autocomplete="current-password" placeholder="Contraseña" required />
@@ -433,6 +465,7 @@
     const gridEl = document.getElementById("grid");
     const searchEl = document.getElementById("searchInput");
     const adminPanel = document.getElementById("adminPanel");
+    const adminToggleBtn = document.getElementById("adminToggleBtn");
     const syncBanner = document.getElementById("syncBanner");
     const authModal = document.getElementById("authModal");
     const pwdInput = document.getElementById("pwdInput");
@@ -442,15 +475,19 @@
     const freeSizeBtn = document.getElementById("freeSizeBtn");
     const sizeLabel = document.getElementById("sizeLabel");
 
+    function setAdminPencilState() {
+      adminToggleBtn.classList.toggle("active", isAdmin && adminPanel.classList.contains("active"));
+    }
+
     function setFreeSizeMode(enabled) {
       freeSizeMode = enabled;
       freeSizeBtn.classList.toggle("free-mode", enabled);
       freeSizeBtn.setAttribute("aria-pressed", String(enabled));
-      // En modo libre (...) activa el teclado normal completo
       sizeInput.type = "text";
       sizeInput.inputMode = enabled ? "text" : "decimal";
-      sizeLabel.textContent = enabled ? "Medida (modo libre ...)" : "Medida (auto / y R)";
-      sizeInput.placeholder = enabled ? "Escribe lo que quieras..." : "225/55R16";
+      sizeInput.autocapitalize = enabled ? "sentences" : "off";
+      sizeLabel.textContent = enabled ? "Medida (teclado libre ...)" : "Medida (auto / y R)";
+      sizeInput.placeholder = enabled ? "Escribe con teclado normal..." : "225/55R16";
     }
 
     freeSizeBtn.addEventListener("click", () => {
@@ -489,7 +526,6 @@
       canvas.height = 480;
       const ctx = canvas.getContext("2d");
 
-      // Fondo de estudio profesional
       const bg = ctx.createRadialGradient(480, 100, 30, 320, 240, 560);
       bg.addColorStop(0, "#333d4b");
       bg.addColorStop(0.5, "#151a22");
@@ -499,7 +535,6 @@
 
       const cx = 320, cy = 240, rOuter = 180, rRim = 90;
 
-      // Sombra de contacto suave
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, cy + 18, rOuter + 14, rOuter + 4, 0, 0, Math.PI * 2);
@@ -508,7 +543,6 @@
       ctx.fill();
       ctx.restore();
 
-      // Banda exterior con tacos esculpidos 3D
       for (let i = 0; i < 56; i++) {
         const a = (i / 56) * Math.PI * 2;
         const lit = Math.cos(a - 0.8) * 0.5 + 0.5;
@@ -522,7 +556,6 @@
         ctx.restore();
       }
 
-      // Costado principal con volumen realista
       const rubber = ctx.createRadialGradient(cx - 60, cy - 64, 38, cx + 10, cy + 16, rOuter + 22);
       rubber.addColorStop(0, "#56606e");
       rubber.addColorStop(0.35, "#282e36");
@@ -533,17 +566,10 @@
       ctx.fillStyle = rubber;
       ctx.fill();
 
-      // Anillos sutiles de relieve en el costado
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter - 10, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255,255,255,0.09)";
       ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, rOuter - 20, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(0,0,0,0.4)";
-      ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.beginPath();
@@ -552,13 +578,9 @@
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      // Texto superior (marca) y texto inferior (medida) ambos al derecho de izq a der
-      const upperText = (brand || "GOODYEAR").toUpperCase();
-      const lowerText = (size || "225/55R16").toUpperCase();
-      drawArcWord(ctx, upperText, cx, cy, rOuter - 44, -Math.PI / 2, false, "#e3e8ee", 20);
-      drawArcWord(ctx, lowerText, cx, cy, rOuter - 44, Math.PI / 2, true, "#c7d0da", 19);
+      drawArcWord(ctx, (brand || "GOODYEAR").toUpperCase(), cx, cy, rOuter - 44, -Math.PI / 2, false, "#e3e8ee", 20);
+      drawArcWord(ctx, (size || "225/55R16").toUpperCase(), cx, cy, rOuter - 44, Math.PI / 2, true, "#c7d0da", 19);
 
-      // Rin metálico con reflejo radial
       const rim = ctx.createRadialGradient(cx - 28, cy - 30, 8, cx, cy, rRim);
       rim.addColorStop(0, "#f2f6fa");
       rim.addColorStop(0.42, "#929ca9");
@@ -569,14 +591,12 @@
       ctx.fillStyle = rim;
       ctx.fill();
 
-      // Aro interior brillante
       ctx.beginPath();
       ctx.arc(cx, cy, rRim - 3, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Rayos simples de rin deportivo
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         ctx.save();
@@ -589,13 +609,11 @@
         ctx.restore();
       }
 
-      // Centro hundido
       ctx.beginPath();
       ctx.arc(cx, cy, 32, 0, Math.PI * 2);
       ctx.fillStyle = "#111419";
       ctx.fill();
 
-      // 5 birlos
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         const bx = cx + Math.cos(a) * 56;
@@ -610,7 +628,6 @@
         ctx.fill();
       }
 
-      // Etiqueta limpia de estado en esquina
       const badge = (cond || "USADA").toUpperCase();
       ctx.fillStyle = "rgba(19, 25, 33, 0.92)";
       ctx.fillRect(14, 14, 88, 28);
@@ -649,7 +666,6 @@
         const start = centerAngle - totalAngle / 2;
         chars.forEach((ch, i) => drawGlyph(ch, start + i * step, start + i * step + Math.PI / 2));
       } else {
-        // Parte inferior: de izquierda a derecha sin invertir el orden de las letras
         const start = centerAngle + totalAngle / 2;
         chars.forEach((ch, i) => drawGlyph(ch, start - i * step, start - i * step - Math.PI / 2));
       }
@@ -666,14 +682,14 @@
       return Object.entries(data).map(([id, val]) => ({ id, ...(val || {}) }));
     }
 
-    async function fetchTires() {
+    async function fetchTires(statusMsg = "Actualizado") {
       setBanner("Buscando...");
       try {
         const res = await fetch(TIRES_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         tires = normalizeData(data);
-        setBanner(`Actualizado · ${tires.length} registro(s)`, "ok");
+        setBanner(`${statusMsg} · ${tires.length} registro(s)`, "ok");
       } catch (err) {
         tires = [];
         setBanner(`Sin conexión (${err.message}).`, "err");
@@ -686,7 +702,7 @@
       if (!window.EventSource) return;
       try {
         stream = new EventSource(TIRES_URL);
-        const onUpdate = () => fetchTires();
+        const onUpdate = () => fetchTires("Actualizado");
         stream.addEventListener("put", onUpdate);
         stream.addEventListener("patch", onUpdate);
       } catch {}
@@ -756,7 +772,7 @@
       setFreeSizeMode(!/^\d{3}\/\d{2}R\d{2}$/i.test(sizeVal) && sizeVal.length > 0);
       sizeInput.value = sizeVal;
       document.getElementById("priceInput").value = item.price ?? 0;
-      document.getElementById("qtyInput").value = item.qty ?? 0;
+      document.getElementById("qtyInput").value = item.qty ?? 1;
       document.getElementById("condInput").value = item.cond || "Usada";
       document.getElementById("photoInput").value = item.photo || "";
       document.getElementById("saveTireBtn").textContent = "Actualizar llanta";
@@ -771,40 +787,41 @@
         setBanner(`Error al borrar (HTTP ${res.status}).`, "err");
         return;
       }
-      await fetchTires();
+      await fetchTires("Borrado");
     };
 
     document.getElementById("tireForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const brand = brandSelect.value || "Otros";
+      const editId = document.getElementById("editId").value.trim();
+      const brand = (brandSelect.value || "Otros").trim();
       const size = sizeInput.value.trim();
       const price = Number(document.getElementById("priceInput").value) || 0;
-      const qty = Number(document.getElementById("qtyInput").value) || 0;
-      const cond = document.getElementById("condInput").value || "Usada";
+      const qty = Math.max(1, Number(document.getElementById("qtyInput").value) || 1);
+      const cond = (document.getElementById("condInput").value || "Usada").trim();
       const photo = document.getElementById("photoInput").value.trim();
 
-      // Si es nueva alta y ya existe misma medida + marca + estado, suma la cantidad
+      const norm = v => String(v || "").trim().toLowerCase();
       const match = !editId
         ? tires.find(t =>
-            String(t.size || "").trim().toLowerCase() === size.toLowerCase() &&
-            String(t.brand || "").trim().toLowerCase() === brand.toLowerCase() &&
-            String(t.cond || "").trim().toLowerCase() === cond.toLowerCase()
+            norm(t.size) === norm(size) &&
+            norm(t.brand) === norm(brand) &&
+            norm(t.cond) === norm(cond)
           )
         : null;
 
       const id = editId || (match ? String(match.id) : String(Date.now()));
+      const newQty = match ? (Number(match.qty) || 0) + qty : qty;
       const entry = {
         id,
         brand,
         size,
-        price: price || (match ? Number(match.price) || 0 : 0),
-        qty: match ? (Number(match.qty) || 0) + qty : qty,
+        price: price > 0 ? price : (match ? Number(match.price) || 0 : 0),
+        qty: newQty,
         cond,
         photo: photo || (match ? (match.photo || "") : "")
       };
 
-      setBanner(match ? "Sumando cantidad..." : "Guardando...");
+      setBanner(match ? `Sumando +${qty}...` : "Guardando...");
       const res = await fetch(`${DB_BASE}/tires/${encodeURIComponent(id)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -816,7 +833,7 @@
         return;
       }
       resetForm();
-      await fetchTires();
+      await fetchTires(match ? `+${qty} sumadas (total: ${newQty})` : "Guardado");
     });
 
     function resetForm() {
@@ -824,6 +841,7 @@
       document.getElementById("tireForm").reset();
       brandSelect.value = "Goodyear";
       document.getElementById("condInput").value = "Usada";
+      document.getElementById("qtyInput").value = "2";
       setFreeSizeMode(false);
       document.getElementById("saveTireBtn").textContent = "Guardar llanta";
       document.getElementById("cancelEditBtn").style.display = "none";
@@ -831,9 +849,10 @@
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
 
-    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+    adminToggleBtn.addEventListener("click", () => {
       if (isAdmin) {
         adminPanel.classList.toggle("active");
+        setAdminPencilState();
         return;
       }
       document.getElementById("authError").textContent = "";
@@ -861,6 +880,7 @@
         isAdmin = true;
         authModal.classList.remove("open");
         adminPanel.classList.add("active");
+        setAdminPencilState();
         renderGrid();
       } else {
         document.getElementById("authError").textContent = "Contraseña incorrecta.";
@@ -870,15 +890,17 @@
     document.getElementById("lockAdminBtn").addEventListener("click", () => {
       isAdmin = false;
       adminPanel.classList.remove("active");
+      setAdminPencilState();
       resetForm();
       renderGrid();
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", fetchTires);
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchTires("Actualizado"));
     searchEl.addEventListener("input", renderGrid);
     document.getElementById("searchBtn").addEventListener("click", renderGrid);
 
-    fetchTires();
+    resetForm();
+    fetchTires("Actualizado");
     startRealtimeStream();
   </script>
 </body>
