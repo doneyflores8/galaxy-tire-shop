@@ -314,9 +314,10 @@
     .card-body { padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .card-title { margin: 0; font-size: 1.02rem; font-weight: 800; }
     .card-sub { font-size: 0.82rem; color: var(--muted); }
-    .price-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
-    .price { font-size: 1.32rem; font-weight: 900; color: var(--ink); }
-    .stock { font-size: 0.8rem; font-weight: 800; color: var(--ok); }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .price { font-size: 1.24rem; font-weight: 900; color: var(--ink); }
+    .price.ask { font-size: 0.96rem; color: var(--accent); font-weight: 800; }
+    .stock { font-size: 0.8rem; font-weight: 800; color: var(--ok); white-space: nowrap; }
     .stock.low { color: var(--warn); }
     .card-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
     .card-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.82rem; }
@@ -530,8 +531,8 @@
           </div>
         </div>
         <div class="field">
-          <label id="lblPrice" for="priceInput">Precio (USD)</label>
-          <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="50" required />
+          <label id="lblPrice" for="priceInput">Precio (opcional)</label>
+          <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Cotizar por WhatsApp" />
         </div>
         <div class="field">
           <label id="lblQty" for="qtyInput">Cantidad</label>
@@ -600,6 +601,7 @@
     const ADMIN_PASS = "galaxy2026";
     const DB_BASE = "https://galaxy-tire-shop-default-rtdb.firebaseio.com";
     const TIRES_URL = `${DB_BASE}/tires.json`;
+    const WA_PHONE = "18329890115";
 
     const KNOWN_BRANDS = [
       "Otros", "Goodyear", "Michelin", "BFGoodrich", "Bridgestone", "Firestone",
@@ -632,7 +634,8 @@
         sizeAuto: "Medida (auto / y R)",
         sizeFree: "Medida (teclado libre ...)",
         sizeFreePh: "Escribe con teclado normal...",
-        lblPrice: "Precio (USD)",
+        lblPrice: "Precio (opcional)",
+        pricePh: "Cotizar por WhatsApp",
         lblQty: "Cantidad",
         lblCond: "Estado",
         lblPhoto: "Foto real (opcional)",
@@ -641,9 +644,11 @@
         cancel: "Cancelar",
         empty: "No hay llantas para mostrar.",
         subCard: "Galaxy Tire Shop · New Caney",
+        askPrice: "Consultar precio",
         inStock: n => `${n} en stock`,
         outOfStock: "Agotada",
         quote: "Cotizar",
+        waMsg: (size, cond) => `Hola Galaxy Tire Shop, me interesa la llanta ${size} (${cond}) que vi en su catálogo. ¿Qué precio tiene?`,
         edit: "Editar",
         del: "Borrar",
         authTitle: "Acceso Administrador",
@@ -679,7 +684,8 @@
         sizeAuto: "Size (auto / and R)",
         sizeFree: "Size (free keyboard ...)",
         sizeFreePh: "Type with normal keyboard...",
-        lblPrice: "Price (USD)",
+        lblPrice: "Price (optional)",
+        pricePh: "Quote via WhatsApp",
         lblQty: "Quantity",
         lblCond: "Condition",
         lblPhoto: "Real photo (optional)",
@@ -688,9 +694,11 @@
         cancel: "Cancel",
         empty: "No tires to display.",
         subCard: "Galaxy Tire Shop · New Caney",
+        askPrice: "Ask for price",
         inStock: n => `${n} in stock`,
         outOfStock: "Out of stock",
         quote: "Quote",
+        waMsg: (size, cond) => `Hi Galaxy Tire Shop, I'm interested in the ${size} (${cond}) tire from your catalog. What is the price?`,
         edit: "Edit",
         del: "Delete",
         authTitle: "Admin Access",
@@ -726,7 +734,8 @@
         sizeAuto: "尺寸 (自动 / 与 R)",
         sizeFree: "尺寸 (自由输入 ...)",
         sizeFreePh: "使用普通键盘输入...",
-        lblPrice: "价格 (USD)",
+        lblPrice: "价格 (可选)",
+        pricePh: "WhatsApp 询价",
         lblQty: "数量",
         lblCond: "成色",
         lblPhoto: "实拍图 (可选)",
@@ -735,9 +744,11 @@
         cancel: "取消",
         empty: "暂无可显示的轮胎。",
         subCard: "Galaxy Tire Shop · New Caney",
+        askPrice: "询价",
         inStock: n => `有货 ${n}`,
         outOfStock: "售罄",
         quote: "询价",
+        waMsg: (size, cond) => `你好 Galaxy Tire Shop，我想咨询目录里的 ${size} (${cond}) 轮胎价格。`,
         edit: "编辑",
         del: "删除",
         authTitle: "管理员登录",
@@ -869,6 +880,7 @@
       document.getElementById("lblValue").textContent = d.lblValue;
       document.getElementById("lblBrand").textContent = d.lblBrand;
       document.getElementById("lblPrice").textContent = d.lblPrice;
+      document.getElementById("priceInput").placeholder = d.pricePh;
       document.getElementById("lblQty").textContent = d.lblQty;
       document.getElementById("lblCond").textContent = d.lblCond;
       document.getElementById("lblPhoto").textContent = d.lblPhoto;
@@ -1057,7 +1069,10 @@
 
     function renderStats() {
       const units = tires.reduce((acc, t) => acc + (Number(t.qty) || 0), 0);
-      const value = tires.reduce((acc, t) => acc + (Number(t.price) || 0) * (Number(t.qty) || 0), 0);
+      const value = tires.reduce((acc, t) => {
+        const p = Number(t.price) || 0;
+        return p > 0 ? acc + p * (Number(t.qty) || 0) : acc;
+      }, 0);
       document.getElementById("statModels").textContent = tires.length;
       document.getElementById("statUnits").textContent = units;
       document.getElementById("statValue").textContent = "$" + value.toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -1086,6 +1101,8 @@
         const imgSrc = t.photo && String(t.photo).trim() ? String(t.photo).trim() : generateTireDataUrl(brand, size, condLabel);
         const qty = Number(t.qty) || 0;
         const lowStock = qty <= 2;
+        const priceNum = Number(t.price) || 0;
+        const waUrl = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(d.waMsg(size || brand, condLabel))}`;
 
         return `
           <article class="card">
@@ -1097,11 +1114,11 @@
               <h3 class="card-title">${brand} ${size}</h3>
               <div class="card-sub">${d.subCard}</div>
               <div class="price-row">
-                <div class="price">$${(Number(t.price) || 0).toFixed(2)}</div>
+                <div class="price ${priceNum > 0 ? "" : "ask"}">${priceNum > 0 ? `$${priceNum.toFixed(2)}` : d.askPrice}</div>
                 <div class="stock ${lowStock ? "low" : ""}">${qty > 0 ? d.inStock(qty) : d.outOfStock}</div>
               </div>
               <div class="card-actions">
-                <a class="btn btn-accent" href="tel:+18329890115">${d.quote}</a>
+                <a class="btn btn-accent" target="_blank" rel="noopener" href="${waUrl}">${d.quote}</a>
                 ${isAdmin ? `
                   <button class="btn" type="button" onclick="startEdit('${t.id}')">${d.edit}</button>
                   <button class="btn" type="button" onclick="deleteTire('${t.id}')">${d.del}</button>
@@ -1123,7 +1140,7 @@
       const sizeVal = item.size || "";
       setFreeSizeMode(!/^\d{3}\/\d{2}R\d{2}$/i.test(sizeVal) && sizeVal.length > 0);
       sizeInput.value = sizeVal;
-      document.getElementById("priceInput").value = item.price ?? 0;
+      document.getElementById("priceInput").value = Number(item.price) > 0 ? item.price : "";
       document.getElementById("qtyInput").value = item.qty ?? 1;
       document.getElementById("condInput").value = item.cond || "Usada";
       document.getElementById("photoInput").value = item.photo || "";
@@ -1158,7 +1175,7 @@
         id,
         brand: match ? (normBrand(match.brand) === "otros" ? "Otros" : match.brand) : brand,
         size,
-        price: price > 0 ? price : (match ? Number(match.price) || 0 : 0),
+        price: price > 0 ? price : (editId ? 0 : (Number(match?.price) || 0)),
         qty: newQty,
         cond,
         photo: photo || (match ? (match.photo || "") : "")
@@ -1182,6 +1199,7 @@
       document.getElementById("tireForm").reset();
       brandSelect.value = "Otros";
       document.getElementById("condInput").value = "Usada";
+      document.getElementById("priceInput").value = "";
       document.getElementById("qtyInput").value = "1";
       setFreeSizeMode(false);
       document.getElementById("saveTireBtn").textContent = d.save;
