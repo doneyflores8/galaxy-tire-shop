@@ -506,7 +506,8 @@
         <div class="field">
           <label id="lblBrand" for="brandSelect">Marca</label>
           <select id="brandSelect" required>
-            <option value="Goodyear" selected>Goodyear</option>
+            <option value="Otros" selected>Otros</option>
+            <option value="Goodyear">Goodyear</option>
             <option value="Michelin">Michelin</option>
             <option value="BFGoodrich">BFGoodrich</option>
             <option value="Bridgestone">Bridgestone</option>
@@ -519,7 +520,6 @@
             <option value="Toyo">Toyo</option>
             <option value="Falken">Falken</option>
             <option value="Nitto">Nitto</option>
-            <option value="Otros">Otros</option>
           </select>
         </div>
         <div class="field">
@@ -535,7 +535,7 @@
         </div>
         <div class="field">
           <label id="lblQty" for="qtyInput">Cantidad</label>
-          <input id="qtyInput" type="number" min="1" inputmode="numeric" placeholder="2" required />
+          <input id="qtyInput" type="number" min="1" inputmode="numeric" value="1" placeholder="1" required />
         </div>
         <div class="field">
           <label id="lblCond" for="condInput">Estado</label>
@@ -602,9 +602,9 @@
     const TIRES_URL = `${DB_BASE}/tires.json`;
 
     const KNOWN_BRANDS = [
-      "Goodyear", "Michelin", "BFGoodrich", "Bridgestone", "Firestone",
+      "Otros", "Goodyear", "Michelin", "BFGoodrich", "Bridgestone", "Firestone",
       "Continental", "Pirelli", "Yokohama", "Cooper", "Hankook",
-      "Toyo", "Falken", "Nitto", "Otros"
+      "Toyo", "Falken", "Nitto"
     ];
 
     const LANGS = ["es", "en", "zh"];
@@ -886,7 +886,7 @@
       const condSelect = document.getElementById("condInput");
       condSelect.options[0].textContent = d.used;
       condSelect.options[1].textContent = d.newCond;
-      brandSelect.options[brandSelect.options.length - 1].textContent = d.brandOthers;
+      brandSelect.options[0].textContent = d.brandOthers;
 
       setFreeSizeMode(freeSizeMode);
       setBanner(lastBannerKey, lastBannerType, lastBannerExtra);
@@ -1180,9 +1180,9 @@
       const d = tDict();
       document.getElementById("editId").value = "";
       document.getElementById("tireForm").reset();
-      brandSelect.value = "Goodyear";
+      brandSelect.value = "Otros";
       document.getElementById("condInput").value = "Usada";
-      document.getElementById("qtyInput").value = "2";
+      document.getElementById("qtyInput").value = "1";
       setFreeSizeMode(false);
       document.getElementById("saveTireBtn").textContent = d.save;
       document.getElementById("cancelEditBtn").style.display = "none";
